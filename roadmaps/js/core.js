@@ -5,7 +5,9 @@
 (function () {
   const RM = (window.RM = {});
 
-  const STORE_KEY = 'roadmaps-web/v1';
+  // This app's own saved data (shared/store.js). roadmap_web, the stand-alone version, keeps its own copy elsewhere.
+  const db = window.Store.app('roadmaps');
+  const STORE_KEY = db.key('data');
   const FORMAT = 'roadmap-web/v1';
   const FILE_FORMAT = 'roadmap-app/v1'; // same files as the desktop app
   const BACKUP_FORMAT = 'roadmap-web/backup';
@@ -32,8 +34,8 @@
     ['Slate', '#64748b'],
   ];
   RM.DEFAULT_COLOR = RM.COLORS[0][1];
-  // The web version uses the site's single accent colour; `color` stays in the data so files still
-  // round-trip with the desktop app, but it no longer changes how anything looks.
+  // Each roadmap has its own colour (its card, and every screen inside it). The rest of the site uses the
+  // shared accent colour. Colours are shaded the same way as the accent (shared/accent.js).
 
   // ------------------------------------------------- images and labels
   RM.MAX_LABELS = 8;
@@ -156,12 +158,8 @@
   RM.nextId = (state) => state.nextId++;
 
   RM.load = () => {
-    let raw;
-    try {
-      raw = localStorage.getItem(STORE_KEY);
-    } catch (e) {
-      return { state: null, error: 'Your browser blocks storage for this page, so nothing can be saved.' };
-    }
+    if (!window.Store.available()) return { state: null, error: 'Your browser blocks storage for this page, so nothing can be saved.' };
+    const raw = db.get('data');
     if (!raw) return { state: null };
     try {
       const s = JSON.parse(raw);
@@ -171,7 +169,7 @@
     }
     // Keep the unreadable data rather than overwriting it.
     try {
-      localStorage.setItem(`${STORE_KEY}.unreadable-${Date.now()}`, raw);
+      db.set(`data.unreadable-${Date.now()}`, raw);
     } catch (e) {
       /* ignore */
     }
@@ -192,7 +190,7 @@
     }
     return state;
   };
-  RM.save = (state) => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  RM.save = (state) => db.set('data', JSON.stringify(state));
   RM.STORE_KEY = STORE_KEY;
 
   RM.touch = (rm) => {
