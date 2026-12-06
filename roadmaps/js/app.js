@@ -464,16 +464,77 @@
     return [...m.values()].sort((a, b) => a.localeCompare(b));
   };
 
+  /** Preset swatches plus a custom colour. */
+  function colorPicker(value, onChange) {
+    let cur = value;
+    const wrap = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Colour' });
+    const swatches = [];
+    const input = h('input', { type: 'color', value: cur, 'aria-label': 'Custom colour' });
+    const custom = h('label', { class: 'swatch-custom', title: 'Custom colour' }, '+', input);
+    const mark = () => {
+      let found = false;
+      for (const [b, c] of swatches) {
+        const on = c.toLowerCase() === cur.toLowerCase();
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', String(on));
+        found ||= on;
+      }
+      custom.classList.toggle('on', !found);
+      custom.style.background = found ? '' : cur;
+    };
+    const presets = [['Site colour', window.Accent.read()], ...RM.COLORS.filter(([, c]) => c.toLowerCase() !== window.Accent.read())];
+    for (const [name, c] of presets) {
+      const b = h('button', {
+        type: 'button',
+        class: 'swatch',
+        role: 'radio',
+        title: name,
+        'aria-label': name,
+        style: { '--c': c },
+        onclick: () => {
+          cur = c;
+          input.value = c;
+          onChange(c);
+          mark();
+        },
+      });
+      swatches.push([b, c]);
+      wrap.append(b);
+    }
+    input.addEventListener('input', () => {
+      cur = input.value;
+      onChange(cur);
+      mark();
+    });
+    wrap.append(custom);
+    mark();
+    return wrap;
+  }
+
+  /** Tint one element with a roadmap's colour (see .tinted in habit-theme.css). */
+  const tint = (color) => window.Accent.vars(color);
+
   function roadmapDialog(rm) {
+    let color = rm ? rm.color : window.Accent.read();
     const title = h('input', { class: 'input', value: rm ? rm.title : '', placeholder: 'e.g. Machine Learning', maxlength: 120, autofocus: true });
     const desc = h('textarea', { class: 'input', rows: 3, placeholder: 'What is this roadmap about? (optional)' });
     desc.value = rm ? rm.description : '';
     const img = imageField(rm ? rm.image : '');
     const labs = labelsField(rm ? rm.labels : [], poolOf(state.roadmaps));
-    openDialog({
+    const d = openDialog({
       title: rm ? 'Edit roadmap' : 'New roadmap',
       ok: rm ? 'Save' : 'Create',
-      body: [field('Title', title), field('Description', desc), img.rows(), labs.rows()],
+      body: [
+        field('Title', title),
+        field('Description', desc),
+        h('label', null, 'Colour'),
+        colorPicker(color, (c) => {
+          color = c;
+          for (const [k, v] of Object.entries(tint(c))) d.style.setProperty(k, v);
+        }),
+        img.rows(),
+        labs.rows(),
+      ],
       onOk: () => {
         const t = title.value.trim();
         if (!t) {
@@ -491,13 +552,14 @@
             () => {
               rm.title = t;
               rm.description = desc.value.trim();
+              rm.color = color;
               rm.image = img.get();
               rm.labels = labs.get();
             },
             { rm }
           );
         } else {
-          const n = RM.newRoadmap(state, t, desc.value.trim());
+          const n = RM.newRoadmap(state, t, desc.value.trim(), color);
           n.image = img.get();
           n.labels = labs.get();
           state.roadmaps.unshift(n);
@@ -507,6 +569,8 @@
         }
       },
     });
+    d.classList.add('tinted');
+    for (const [k, v] of Object.entries(tint(color))) d.style.setProperty(k, v);
   }
 
   /** New node (optionally linked under `parent`) or edit an existing one. */
@@ -859,8 +923,8 @@
     return h(
       'article',
       {
-        class: `card s-${RM.status(p)}${rm.image ? ' has-cover' : ''}`,
-        style: { '--glow': glowOf(p) },
+        class: `card tinted s-${RM.status(p)}${rm.image ? ' has-cover' : ''}`,
+        style: { '--glow': glowOf(p), ...tint(rm.color) },
         tabindex: 0,
         'aria-label': `${rm.title}, ${progressText(p)}`,
         onclick: () => go(`#/r/${rm.id}`),
@@ -924,7 +988,7 @@
           const tp = RM.taskProgress(t, today);
           return h(
             'div',
-            { class: 'today-item' },
+            { class: 'today-item tinted', style: tint(rm.color) },
             checkBtn(done, done ? 'Clear today' : 'Mark today as done', () => setDay(rm, t, today, !done)),
             h(
               'div',
@@ -1872,6 +1936,7 @@
   // ------------------------------------------------------------- router
 
   let currentKey = null;
+  let pageColor = null;
   function route() {
     const m = location.hash.match(/^#\/r\/(\d+)(?:\/n\/(\d+))?/);
     return m ? { rm: +m[1], node: m[2] != null ? +m[2] : null } : { rm: null, node: null };
@@ -1902,6 +1967,9 @@
     }
 
     document.title = node ? `${node.title} · ${rm.title}` : rm ? `${rm.title} · Roadmaps` : 'Roadmaps';
+    // inside a roadmap everything takes its colour; the home page uses the site colour
+    pageColor = rm ? rm.color : null;
+    window.Accent.apply(pageColor);
     const app = document.getElementById('app');
     if (node) renderNode(app, rm, node);
     else if (rm) renderCanvas(app, rm);
@@ -1959,7 +2027,10 @@
 
   // ------------------------------------------------------------- start
 
-  window.Accent.watch();
+  window.Accent.watch(() => {
+    window.Accent.apply(pageColor);
+    if (!pageColor && !ui.editing && !document.querySelector('dialog[open]')) render(); // swatches and cards follow it
+  });
   persist();
   if (storageProblem) toast(storageProblem, { error: true, ms: 10000 });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

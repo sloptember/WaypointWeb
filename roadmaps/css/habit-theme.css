@@ -7,7 +7,7 @@
   color-scheme: dark;
   --accent: var(--acc, #9db7ff);
   --mn: #0037ce; --hi: #3561db; --md: #9db7ff; --lo: #dae4ff; /* until accent.js has run */
-  --c: var(--accent);                                  /* old per-roadmap colour -> the one accent */
+  --c: var(--accent);
   --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
   --accent-text: var(--lo);
   --bg: #0b0c0f;
@@ -26,6 +26,17 @@
   --amber: var(--md);   /* in progress */
   --red: #ff8f84;       /* only for destructive actions */
   --font: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* An element tinted with a roadmap's own colour gets --acc/--mn/--hi/--md/--lo inline (Accent.vars); the
+   variables built from them have to be worked out again on that element, or they keep the page's colour. */
+.tinted {
+  --accent: var(--acc);
+  --c: var(--accent);
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
+  --accent-text: var(--lo);
+  --green: var(--lo);
+  --amber: var(--md);
 }
 
 body { font-size: 14px; }

@@ -6,6 +6,7 @@ const store = {};
 const win = {};
 const ctx = { window: win, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, URL, Date, JSON, Math, Set, Map, console };
 vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'shared', 'store.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'roadmaps', 'js', 'core.js'), 'utf8'), ctx);
 const RM = win.RM;
 let pass = 0, fail = 0;
@@ -84,8 +85,10 @@ const loaded = RM.load();
 ok(loaded.state && !loaded.error, 'old save loads');
 eq(loaded.state.roadmaps[0].labels, [], 'migrated roadmap has labels'); eq(loaded.state.roadmaps[0].nodes[0].tasks[0].image, '', 'migrated task has image');
 eq(loaded.state.roadmaps[1].image, '', 'migrated save: bad image cleared'); eq(loaded.state.roadmaps[1].labels, ['p', 'q'], 'migrated save: label text split');
-store['roadmaps-web/v1'] = '{broken'; const bad = RM.load();
-ok(bad.state === null && !!bad.error && Object.keys(store).some(k => k.includes('unreadable')), 'unreadable data is set aside, not overwritten');
+eq(RM.STORE_KEY, 'waypoint/roadmaps/data', 'saved in its own namespace, not roadmap_web's key');
+store[RM.STORE_KEY] = '{broken'; const bad = RM.load();
+ok(bad.state === null && !!bad.error && Object.keys(store).some(k => k.startsWith('waypoint/roadmaps/data.unreadable-')), 'unreadable data is set aside, not overwritten');
+RM.save(RM.newState()); ok(!('roadmaps-web/v1' in store), 'saving never touches roadmap_web's key');
 
 // ---- scoring and graph rules that were already here
 const t = RM.newTask(RM.newState(), 'p', 'pulse', 10, 50); const today = '2026-12-06';

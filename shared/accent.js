@@ -1,9 +1,9 @@
 'use strict';
-/* One accent colour for the whole site. The Habits app owns the setting (its colour picker writes it to
-   its own saved data); the shell and the Roadmaps app read it from there, so picking a colour in Habits
-   recolours every screen. The shade maths is the same as habits/js/theme.js. */
+/* One accent colour for the whole site. It is a shared setting (Store.site 'accent'): the Habits colour picker
+   writes it there, and the shell and Roadmaps read it, so picking a colour in Habits recolours every screen.
+   Roadmaps also tints each roadmap with its own colour, using the same shades (vars()).
+   The shade maths is the same as habits/js/theme.js. Needs shared/store.js. */
 (function () {
-  const HABIT_KEY = 'habit-tracker-v1';
   const DEFAULT = '#9db7ff';
   const HEXRE = /^#[0-9a-f]{6}$/i;
   function hexToHsl(hex) {
@@ -40,22 +40,24 @@
     };
   }
   function read() {
-    try {
-      const o = JSON.parse(localStorage.getItem(HABIT_KEY) || 'null');
-      const a = o && o.settings && o.settings.accent;
-      return typeof a === 'string' && HEXRE.test(a) ? a.toLowerCase() : DEFAULT;
-    } catch (e) { return DEFAULT; }
+    const a = window.Store.site.get('accent');
+    return typeof a === 'string' && HEXRE.test(a) ? a.toLowerCase() : DEFAULT;
   }
+  /** The CSS variables for a colour, to set on the page or on one element (style.css re-derives the rest). */
+  function vars(hex) {
+    const A = compute(hex);
+    return { '--acc': A.main, '--acc-rgb': A.rgb, '--mn': A.mn, '--hi': A.hi, '--md': A.md, '--lo': A.lo };
+  }
+  /** Colour the whole page: with `hex`, or the site accent when it is left out. */
   function apply(hex) {
-    const A = compute(hex || read()), st = document.documentElement.style;
-    st.setProperty('--acc', A.main); st.setProperty('--acc-rgb', A.rgb);
-    st.setProperty('--mn', A.mn); st.setProperty('--hi', A.hi); st.setProperty('--md', A.md); st.setProperty('--lo', A.lo);
-    return A;
+    const v = vars(hex || read()), st = document.documentElement.style;
+    for (const k in v) st.setProperty(k, v[k]);
+    return v;
   }
-  /** Apply now, and again whenever another page on this site changes the habit data. */
+  /** Apply now, and call onChange (or apply again) whenever another page changes the site accent. */
   function watch(onChange) {
     apply();
-    window.addEventListener('storage', e => { if (e.key === HABIT_KEY) { apply(); if (onChange) onChange(); } });
+    window.Store.site.onChange('accent', () => { if (onChange) onChange(); else apply(); });
   }
-  window.Accent = { compute, read, apply, watch, DEFAULT };
+  window.Accent = { compute, vars, read, apply, watch, DEFAULT };
 })();

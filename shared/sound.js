@@ -1,24 +1,14 @@
 'use strict';
 /* The same soft synthesized chimes as the Habits app (Web Audio, no audio files), for use outside it.
-   On/off is ONE setting for the whole site: Habits' own sound switch (settings.sound in its saved data).
-   Turning sound off in either app turns it off in both. Keep the tones in sync with habits/js/sound.js. */
+   On/off is ONE setting for the whole site (Store.site 'sound'), so turning sound off in either app turns it
+   off in both. Needs shared/store.js. Keep the tones in sync with habits/js/sound.js. */
 (function () {
-  const HABIT_KEY = 'habit-tracker-v1';
+  const site = window.Store.site;
   let ctx = null;
 
-  function readState() {
-    try { const o = JSON.parse(localStorage.getItem(HABIT_KEY) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; }
-  }
-  function enabled() { const o = readState(); return !(o && o.settings && o.settings.sound === false); }
-
-  /** Writes the shared switch. If Habits has no saved data yet, an empty but valid one is created to hold it. */
+  function enabled() { return site.get('sound') !== 'off'; }
   function setEnabled(on) {
-    const o = readState() || { habits: [], log: {}, settings: {} };
-    if (!Array.isArray(o.habits)) o.habits = [];
-    if (!o.log || typeof o.log !== 'object') o.log = {};
-    o.settings = o.settings && typeof o.settings === 'object' ? o.settings : {};
-    o.settings.sound = !!on;
-    try { localStorage.setItem(HABIT_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked: the switch just won't stick */ }
+    try { site.set('sound', on ? 'on' : 'off'); } catch (e) { /* storage blocked: the switch just won't stick */ }
   }
 
   function audio() {
@@ -52,5 +42,5 @@
     else if (kind === 'undo') tone(784, t, 0.16, 0.05);
     else if (kind === 'add') tone(988, t, 0.22, 0.06);
   }
-  window.Sound = { enabled, setEnabled, play, KEY: HABIT_KEY };
+  window.Sound = { enabled, setEnabled, play, KEY: site.key('sound') };
 })();
