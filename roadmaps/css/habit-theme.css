@@ -124,3 +124,99 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 /* legibility: the darkest accent shade is mixed toward white when used as text */
 .lab[data-s='2'] { --lc: color-mix(in srgb, var(--hi) 55%, #fff); }
 .label-filter { margin: 12px 0 14px; }
+
+/* =====================================================================
+   Habit-card look. Roadmap cards, graph nodes, Today items and task rows
+   copy the Habit Tracker's cards: #111318 on black, 12px corners, a thin
+   accent strip on the left edge, round tick circle, small uppercase meta,
+   quiet hover, and the same faint edge glow + lift that grows with progress.
+   ===================================================================== */
+:root { --line: #1b1d23; --line-hi: #23262e; --mut: #6c707a; --acc-rgb: 157, 183, 255; }
+
+.card, .node, .today-item, .task {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color .15s, background .15s, transform .5s ease;
+}
+.card:hover, .node:hover, .today-item:hover, .task:hover { background: #13151b; border-color: var(--line-hi); transform: none; }
+.card { --glow: 0; min-height: 0; transform: scale(calc(1 + var(--glow) * .012)); }
+.card:hover { transform: scale(calc(1 + var(--glow) * .012)); }
+
+/* the accent strip, like a Habit card's priority strip */
+.card::before, .node::before, .today-item::before, .task::before {
+  content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px;
+  border-radius: 0 3px 3px 0; background: var(--pc, var(--md)); pointer-events: none;
+}
+.card.s-complete, .node.s-complete, .task.done { --pc: var(--lo); }
+.card.s-not-started, .card.s-empty, .node.s-not-started, .node.s-empty { --pc: var(--hi); }
+.card .band, .node .stripe { display: none; }
+.today-item { position: relative; padding-left: 16px; border-left: 1px solid var(--line); }
+.task { position: relative; }
+.card.has-cover::before { top: calc(118px + 12px); }
+
+/* faint edge glow that brightens with progress (--glow 0..1) */
+.card::after, .node::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  border: 1px solid rgba(var(--acc-rgb), calc(var(--glow, 0) * .85));
+  box-shadow: 0 0 calc(var(--glow, 0) * 9px) rgba(var(--acc-rgb), calc(var(--glow, 0) * .3)), inset 0 0 calc(var(--glow, 0) * 16px) rgba(var(--acc-rgb), calc(var(--glow, 0) * .1));
+  opacity: calc(var(--glow, 0) * 20); transition: border-color .5s ease, box-shadow .5s ease, opacity .5s ease;
+}
+.node { --glow: 0; }
+.node.dragging::after { display: none; }
+.card.new::before, .card.new::after { display: none; }
+.card.new { border: 1px dashed var(--line-hi); background: transparent; }
+.card.new:hover { border-color: var(--accent); background: transparent; }
+@media (prefers-reduced-motion: reduce) { .card, .card::after, .node::after { transition: none; } }
+
+/* card text: name, then small uppercase meta */
+.card .body { padding: 12px 14px 14px 18px; }
+.card h3 { font-size: 15px; font-weight: 400; margin: 0 34px 3px 0; }
+.card .stats, .node .stats { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8a8e98; }
+.card .pct { font-size: 13px; letter-spacing: 0; color: var(--text); font-weight: 400; }
+.card p { font-size: 13px; }
+.card .more { opacity: 0; transition: opacity .15s; }
+.card:hover .more, .card:focus-within .more { opacity: 1; }
+.node .title { font-weight: 400; font-size: 14.5px; }
+.node { padding: 10px 12px 10px 18px; }
+.today-item .t div:first-child { color: var(--text); }
+.today-item a { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8a8e98; }
+.badge { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.kind-tag { border: 0; color: #8a8e98; letter-spacing: .12em; padding: 0; }
+
+/* progress: thin accent bar, like the Habits progress line */
+.prog { height: 3px; background: var(--line); }
+.prog > div { background: var(--s); }
+.node .prog { height: 3px; }
+.prog-row .prog { height: 3px; }
+.s-in-progress { --s: var(--accent); }
+.s-complete { --s: var(--lo); }
+
+/* the tick: a round circle, accent when done, like a Habit card's dot */
+.check { width: 22px; height: 22px; border: 1.5px solid #3a3e48; border-radius: 50%; transition: background .15s, border-color .15s, transform .15s; }
+.check:hover { border-color: var(--accent); background: transparent; }
+.check.on { background: var(--accent); border-color: var(--accent); }
+.check svg { width: 12px; height: 12px; color: var(--bg); }
+
+/* task rows */
+.task { padding-left: 4px; }
+.task.open { border-color: rgba(var(--acc-rgb), .4); background: var(--panel); }
+.task-title { color: var(--text); }
+.task.done .task-title { color: var(--mut); text-decoration-color: #3a3e48; }
+.task .grip { color: #3a3e48; }
+.tools .btn.icon { color: var(--mut); }
+
+/* quiet header buttons, like the Habits toolbar */
+.bar .btn.ghost.icon { color: var(--mut); }
+.bar .btn.ghost.icon:hover { color: var(--text); background: var(--panel); }
+.bar .btn { border-color: var(--line); background: transparent; }
+.bar .btn:hover { background: var(--panel); border-color: var(--line-hi); }
+.bar .btn.primary { background: var(--accent); border-color: var(--accent); }
+.bar .btn.primary:hover { background: var(--lo); }
+.home-head, .section-title { color: var(--mut); }
+.card { overflow: visible; }                 /* so the edge glow is not clipped */
+.card .cover { border-radius: 11px 11px 0 0; }
+@media (hover: none) { .card .more { opacity: 1; } }
+.toast { border: 1px solid #262932; border-radius: 10px; background: var(--panel); }
+.toast.error { border-color: var(--red); }
