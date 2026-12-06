@@ -22,7 +22,7 @@ const S = win.Sound, KEY = S.KEY;
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
 
-ok(KEY === 'waypoint/site/sound', 'uses the shared site setting, not any app's data');
+ok(KEY === 'waypoint/site/sound', "uses the shared site setting, not any app's data");
 ok(S.enabled() === true, 'sound is on by default');
 S.play('done'); ok(stats.contexts === 1 && stats.osc > 0, 'a chime plays by default');
 
