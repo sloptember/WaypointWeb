@@ -1,0 +1,5 @@
+/* Web-only adjustments. Everything else is the desktop stylesheet, unchanged.
+   The page has no window frame, so the drag strip and its top padding go; the shell above provides the header. */
+.drag{display:none}
+.wrap{padding-top:22px}
+@media(max-width:980px){.wrap{padding-top:22px}}

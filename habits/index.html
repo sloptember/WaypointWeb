@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Habit Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<div class="drag"></div>
+<div class="wrap">
+  <aside>
+    <div class="head">
+      <div>
+        <div class="lab" id="wd"></div>
+        <div class="date" id="dt"></div>
+      </div>
+      <div class="tools">
+        <button class="tool" id="tColor" title="Accent color" aria-label="Accent color" aria-haspopup="true" aria-expanded="false"></button>
+        <button class="tool" id="tSound" title="Sound (Ctrl+M)" aria-label="Toggle sound"></button>
+        <button class="tool" id="tHide" title="Hide completed" aria-label="Hide completed habits"></button>
+        <button class="tool" id="tArch" title="Show archived habits" aria-label="Show archived habits"></button>
+        <button class="tool" id="tSort" title="Sort habits" aria-label="Sort habits" aria-haspopup="true" aria-expanded="false"></button>
+      </div>
+      <div class="pop menu" id="sortPop" hidden role="menu" aria-label="Sort habits">
+        <div class="menu-h">Sort habits by</div>
+        <button data-s="priority" role="menuitem">Priority<span>Main to Low</span></button>
+        <button data-s="most" role="menuitem">Most done<span>highest completion</span></button>
+        <button data-s="least" role="menuitem">Least done<span>lowest completion</span></button>
+        <button data-s="oldest" role="menuitem">Oldest habit<span>started first</span></button>
+        <button data-s="newest" role="menuitem">Newest habit<span>started last</span></button>
+      </div>
+      <div class="pop" id="colorPop" hidden role="dialog" aria-label="Accent color">
+        <div class="sw" id="swatches"></div>
+        <label class="custom"><span>Custom color</span><input type="color" id="colorInput" value="#9db7ff"></label>
+      </div>
+    </div>
+
+    <div class="prog" id="prog" hidden>
+      <div class="prog-top"><span id="progTxt"></span><span id="progPct"></span></div>
+      <div class="prog-bar"><i id="progFill"></i></div>
+    </div>
+
+    <div class="add">
+      <input id="newHabit" placeholder="Add a habit" maxlength="60" autocomplete="off" aria-label="New habit name">
+      <div class="pp" id="addPri" role="radiogroup" aria-label="Priority">
+        <button data-p="main" class="p-main" title="Main habit · 50 points (only one)" role="radio"></button>
+        <button data-p="high" class="p-high" title="High priority" role="radio"></button>
+        <button data-p="med" class="p-med" title="Medium priority" role="radio"></button>
+        <button data-p="low" class="p-low" title="Low priority" role="radio"></button>
+      </div>
+    </div>
+
+    <div id="list" role="list"></div>
+    <div class="none" id="allDone" hidden>All done for today.</div>
+    <div class="keys">Ctrl+N new &nbsp;·&nbsp; Space tick &nbsp;·&nbsp; Alt+↑↓ move &nbsp;·&nbsp; F2 rename</div>
+  </aside>
+
+  <main>
+    <div id="empty" class="empty" hidden>Add your first habit to begin.</div>
+    <div id="panel">
+      <div class="bar">
+        <select id="which" aria-label="Habit"></select>
+        <div class="tabs" id="tabs"><button>30D</button><button>90D</button><button>1Y</button><button>5Y</button><button>All</button></div>
+      </div>
+      <div id="widgets">
+      <section class="w" data-w="stats" aria-label="Overview"><div class="w-b">
+        <div class="ov">
+        <div class="stats">
+          <div><b id="s1"></b><span>Current streak</span></div>
+          <div><b id="s2"></b><span>Best streak</span></div>
+          <div><b id="s3"></b><span id="s3l">Completion</span></div>
+        </div>
+        <div class="stats score" id="scoreRow" title="Main 50 · High 30 · Medium 20 · Low 10 points per habit. +10% for each streak day (up to x2). Perfect day: +25%.">
+          <div><b id="sc1"></b><span>Today</span></div>
+          <div><b id="sc2"></b><span>This month</span></div>
+          <div><b id="sc3"></b><span>This year</span></div>
+          <div><b id="sc4"></b><span id="sc4l">Level</span></div>
+        </div>
+        </div>
+        <div class="lvl">
+          <div class="prog-top"><span id="lvlXp"></span><span id="lvlNext"></span></div>
+          <div class="prog-bar"><i id="lvlFill"></i></div>
+        </div>
+      </div></section>
+      <section class="w" data-w="graph" aria-label="Completion graph"><div class="w-b">
+        <div class="chart-top"><div class="seg" id="segMain" role="group" aria-label="Graph type"></div></div>
+        <div class="chart" id="chart"><svg id="g" viewBox="0 0 640 240"></svg><div class="tip" id="tip"></div></div>
+      </div></section>
+      <section class="w" data-w="compare" aria-label="Comparison graph"><div class="w-b">
+        <div class="cmp">
+          <div class="cmp-head">
+            <div class="cmp-l"><select id="cmpSel" aria-label="Comparison graph">
+              <option value="month">This month vs last month</option>
+              <option value="year">This year vs last year</option>
+            </select>
+            <div class="seg" id="segCmp" role="group" aria-label="Comparison graph type"></div></div>
+            <div class="legend">
+              <span class="lg"><i></i><span id="lgAt"></span></span>
+              <span class="lg prev"><i></i><span id="lgBt"></span></span>
+              <em id="cmpDelta"></em>
+            </div>
+          </div>
+          <div class="chart" id="cchart"><svg id="gc" viewBox="0 0 640 150"></svg><div class="tip" id="tipC"></div></div>
+        </div>
+      </div></section>
+      <section class="w" data-w="heat" aria-label="Heatmap"><div class="w-b">
+        <div class="hm-head">
+          <div class="yr"><button id="py" aria-label="Previous year">‹</button><span id="yv"></span><button id="ny" aria-label="Next year">›</button></div>
+          <div class="since" id="since" hidden>Tracking since <b id="sinceTxt"></b></div>
+          <div class="hint" id="hint"></div>
+        </div>
+        <div class="hmwrap" id="hmwrap"><svg id="hm" viewBox="0 0 742 114"></svg></div>
+      </div></section>
+      </div>
+    </div>
+    <div class="foot" id="foot"><button id="ex">Export backup</button><button id="im">Import backup</button><button id="of">Open data folder</button><button id="rl" title="Put the panels back in their default order">Reset layout</button></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastTxt"></span><button id="toastBtn">Undo</button></div>
+<script src="js/web-api.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/compare.js"></script>
+<script src="js/score.js"></script>
+<script src="js/state.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/render-cards.js"></script>
+<script src="js/render-panel.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

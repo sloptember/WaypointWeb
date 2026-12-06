@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Waypoint</title>
+    <meta name="description" content="Daily habits and learning roadmaps in one place. Runs in your browser; your data stays on your device." />
+    <meta name="theme-color" content="#0b0c0f" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='18' r='2'/%3E%3Ccircle cx='18' cy='6' r='2'/%3E%3Cpath d='M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <script src="shared/accent.js"></script>
+    <script>window.Accent.apply();</script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#habits" aria-label="Waypoint">
+        <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" /></svg>
+        <span class="name">Waypoint</span>
+      </a>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" id="tab-habits" data-tab="habits" aria-controls="view-habits">Habits</button>
+        <button role="tab" id="tab-roadmaps" data-tab="roadmaps" aria-controls="view-roadmaps">Roadmaps</button>
+      </nav>
+      <span class="grow"></span>
+      <span class="hint">Saved in this browser · back up from each section</span>
+    </header>
+    <main>
+      <iframe id="view-habits" data-src="habits/index.html" title="Habits" role="tabpanel" aria-labelledby="tab-habits" hidden></iframe>
+      <iframe id="view-roadmaps" data-src="roadmaps/index.html" title="Roadmaps" role="tabpanel" aria-labelledby="tab-roadmaps" hidden></iframe>
+    </main>
+    <noscript><p style="padding: 24px">Waypoint needs JavaScript.</p></noscript>
+    <script src="js/shell.js"></script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+'use strict';
+/* Roadmaps data-layer tests: images, labels, migration of older saves, file round-trips, and the scoring/graph rules
+   that were already there. Runs core.js on its own with a fake window. Run: npm test */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const store = {};
+const win = {};
+const ctx = { window: win, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, URL, Date, JSON, Math, Set, Map, console };
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'roadmaps', 'js', 'core.js'), 'utf8'), ctx);
+const RM = win.RM;
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
+const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: got ${JSON.stringify(a)} expected ${JSON.stringify(b)}`);
+
+// ---- images: only http(s) links survive
+eq(RM.cleanImage('https://example.com/a.png'), 'https://example.com/a.png', 'https link kept');
+eq(RM.cleanImage('  http://x.io/p.jpg?w=1  '), 'http://x.io/p.jpg?w=1', 'trimmed http link kept');
+eq(RM.cleanImage('javascript:alert(1)'), '', 'javascript: refused');
+eq(RM.cleanImage('data:image/png;base64,AAAA'), '', 'data: refused');
+eq(RM.cleanImage('file:///etc/passwd'), '', 'file: refused');
+eq(RM.cleanImage('not a url'), '', 'junk refused');
+eq(RM.cleanImage(42), '', 'non-string refused');
+eq(RM.cleanImage('https://x.io/' + 'a'.repeat(2100)), '', 'absurdly long link refused');
+
+// ---- labels
+eq(RM.cleanLabels('a, B ,a,,  c   d '), ['a', 'B', 'c d'], 'text split, trimmed, de-duplicated, spaces collapsed');
+eq(RM.cleanLabels(['x', 'X', 'y']), ['x', 'y'], 'case-insensitive de-dupe keeps the first');
+eq(RM.cleanLabels(['ok', 5, null, {}]), ['ok'], 'non-strings dropped');
+eq(RM.cleanLabels(undefined), [], 'undefined -> empty');
+eq(RM.cleanLabels('z'.repeat(60))[0].length, RM.MAX_LABEL_LEN, 'long label cut to the limit');
+eq(RM.cleanLabels(Array.from({ length: 20 }, (_, i) => 'l' + i)).length, RM.MAX_LABELS, 'label count capped');
+ok(RM.labelShade('Maths') === RM.labelShade('maths'), 'shade ignores case');
+ok(RM.labelShade('maths') === RM.labelShade('maths'), 'shade is stable');
+ok([...Array(40).keys()].every(i => { const s = RM.labelShade('label' + i); return s >= 0 && s < RM.LABEL_SHADES; }), 'shade is always in range');
+ok(new Set([...Array(40).keys()].map(i => RM.labelShade('label' + i))).size > 1, 'shades actually vary');
+
+// ---- new items carry the fields
+const state = RM.newState();
+const rm = RM.newRoadmap(state, 'ML', 'desc');
+const node = RM.newNode(state, 'Algebra');
+const check = RM.newTask(state, 'Read', 'check');
+const pulse = RM.newTask(state, 'Study', 'pulse', 30, 80);
+for (const o of [rm, node, check, pulse]) { eq(o.image, '', 'new item has empty image'); eq(o.labels, [], 'new item has no labels'); }
+
+// ---- build a small roadmap and round-trip it through the file format
+rm.image = 'https://example.com/ml.png'; rm.labels = ['learning', '2026'];
+node.image = 'https://example.com/alg.png'; node.labels = ['maths'];
+check.image = 'https://example.com/vid.png'; check.labels = ['video', 'week 1'];
+node.tasks.push(check, pulse);
+const node2 = RM.newNode(state, 'Python'); node2.labels = ['Maths', 'code'];
+rm.nodes.push(node, node2); rm.edges.push([node.id, node2.id]);
+state.roadmaps.push(rm);
+eq(RM.allLabels(rm), ['2026', 'code', 'learning', 'maths', 'video', 'week 1'], 'allLabels: every level, de-duplicated ignoring case, sorted');
+
+const file = RM.roadmapToFile(rm);
+eq(file.image, rm.image, 'export carries the roadmap image'); eq(file.labels, rm.labels, 'export carries roadmap labels');
+eq(file.nodes[0].image, node.image, 'export carries node image'); eq(file.nodes[0].labels, ['maths'], 'export carries node labels');
+eq(file.nodes[0].tasks[0].labels, ['video', 'week 1'], 'export carries task labels'); eq(file.nodes[0].tasks[0].image, check.image, 'export carries task image');
+ok(!('image' in file.nodes[1]) && !('labels' in file.nodes[0].tasks[1]), 'empty image/labels are left out of the file');
+const back = RM.roadmapFromFile(RM.newState(), JSON.parse(JSON.stringify(file)));
+eq(back.image, rm.image, 'round trip: roadmap image'); eq(back.labels, rm.labels, 'round trip: roadmap labels');
+eq(back.nodes[0].labels, ['maths'], 'round trip: node labels'); eq(back.nodes[0].tasks[0].image, check.image, 'round trip: task image');
+eq(back.nodes[1].labels, ['Maths', 'code'], 'round trip: second node labels');
+const backup = RM.importAny(RM.newState(), JSON.stringify(RM.backupFile(state)));
+eq(backup.length, 1, 'backup imports'); eq(backup[0].nodes[0].tasks[0].labels, ['video', 'week 1'], 'backup keeps task labels');
+
+// ---- hostile / old files
+const hostile = JSON.parse(JSON.stringify(file));
+hostile.image = 'javascript:alert(1)'; hostile.nodes[0].image = 'data:text/html,<script>1</script>'; hostile.nodes[0].labels = 'a,b,a'; hostile.nodes[0].tasks[0].labels = [1, 'ok'];
+const h = RM.roadmapFromFile(RM.newState(), hostile);
+eq(h.image, '', 'imported javascript: image removed'); eq(h.nodes[0].image, '', 'imported data: image removed');
+eq(h.nodes[0].labels, ['a', 'b'], 'imported label text cleaned'); eq(h.nodes[0].tasks[0].labels, ['ok'], 'imported label array cleaned');
+const desktop = { format: 'roadmap-app/1', title: 'Old', nodes: [{ key: 1, title: 'N', tasks: [{ title: 'T' }, { title: 'P', pulse: { window: 7, target: 50, days: ['2026-01-01'] } }] }], edges: [] };
+const o = RM.roadmapFromFile(RM.newState(), desktop);
+eq(o.labels, [], 'file without labels still imports'); eq(o.nodes[0].tasks[1].days, ['2026-01-01'], 'old pulse days kept'); eq(o.nodes[0].tasks[0].image, '', 'old task has an empty image');
+let threw = false; try { RM.roadmapFromFile(RM.newState(), { ...desktop, edges: [[1, 9]] }); } catch (e) { threw = true; } ok(threw, 'bad link still rejected');
+
+// ---- saved data from before this version is migrated on load
+store[RM.STORE_KEY] = JSON.stringify({ format: 'roadmap-web/v1', nextId: 9, theme: 'light', roadmaps: [
+  { id: 1, title: 'Old', description: '', color: '#7c5cff', createdAt: 1, updatedAt: 1, view: null, edges: [], nodes: [
+    { id: 2, title: 'n', description: '', pos: null, tasks: [{ id: 3, title: 't', description: '', kind: 'check', done: false, doneAt: null, window: 30, target: 80, days: [] }] } ] },
+  { id: 4, title: 'Hand edited', image: 'javascript:x', labels: 'p, q', nodes: [], edges: [] } ] });
+const loaded = RM.load();
+ok(loaded.state && !loaded.error, 'old save loads');
+eq(loaded.state.roadmaps[0].labels, [], 'migrated roadmap has labels'); eq(loaded.state.roadmaps[0].nodes[0].tasks[0].image, '', 'migrated task has image');
+eq(loaded.state.roadmaps[1].image, '', 'migrated save: bad image cleared'); eq(loaded.state.roadmaps[1].labels, ['p', 'q'], 'migrated save: label text split');
+store['roadmaps-web/v1'] = '{broken'; const bad = RM.load();
+ok(bad.state === null && !!bad.error && Object.keys(store).some(k => k.includes('unreadable')), 'unreadable data is set aside, not overwritten');
+
+// ---- scoring and graph rules that were already here
+const t = RM.newTask(RM.newState(), 'p', 'pulse', 10, 50); const today = '2026-12-06';
+t.days = ['2026-12-06', '2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02', '2026-11-20'];
+eq(RM.daysDone(t, today), 5, 'pulse counts days inside the window'); ok(RM.onTrack(t, today), '5 of 10 days meets a 50% target');
+t.days = ['2026-12-05']; eq(RM.pulseRange(t, today)[1], '2026-12-05', 'today only counts once marked');
+ok(RM.wouldCycle([[1, 2], [2, 3]], 3, 1), 'a loop is detected'); ok(!RM.wouldCycle([[1, 2]], 1, 3), 'a branch is allowed');
+eq(RM.percent({ done: 0, total: 2, score: 1.999 }), 99, 'never rounds up to 100%');
+ok(RM.NODE_H >= 100, 'nodes are tall enough for a thumbnail and labels');
+
+console.log(`${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

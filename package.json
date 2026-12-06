@@ -1,0 +1,12 @@
+{
+  "name": "waypoint",
+  "version": "1.0.0",
+  "description": "Daily habits and learning roadmaps in one static web app",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node tests/habits.test.js && node tests/roadmaps.test.js"
+  },
+  "devDependencies": { "jsdom": "^25.0.1" }
+}

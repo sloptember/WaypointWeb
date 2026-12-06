@@ -1,0 +1,21 @@
+/* Shell: a thin header with two tabs; each section runs in its own frame so the two apps never share CSS or globals. */
+:root { color-scheme: dark; --bg: #0b0c0f; --line: #1b1d23; --text: #e9eaed; --mut: #6c707a; --acc: #9db7ff; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.5 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
+.top { flex: none; display: flex; align-items: center; gap: 22px; height: 44px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
+.brand .mark { width: 18px; height: 18px; color: var(--acc); }
+.brand .name { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+.tabs { display: flex; gap: 4px; height: 100%; }
+.tabs button { position: relative; border: 0; background: none; color: var(--mut); font: inherit; padding: 0 12px; cursor: pointer; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected='true'] { color: var(--text); }
+.tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--acc); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.grow { flex: 1; }
+.hint { color: var(--mut); font-size: 12px; }
+main { flex: 1; min-height: 0; position: relative; }
+iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+iframe[hidden] { display: none; }
+@media (max-width: 640px) { .hint { display: none; } .top { gap: 12px; padding: 0 10px; } }
