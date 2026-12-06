@@ -26,6 +26,14 @@
     }),
     openFolder: () => {}
   };
+  // Roadmaps can flip the shared sound switch; follow it, so this page does not later save a stale value
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY || !e.newValue) return;
+    try {
+      const on = JSON.parse(e.newValue).settings.sound !== false;
+      if (typeof state !== 'undefined' && state.settings && state.settings.sound !== on) { state.settings.sound = on; if (typeof renderTools === 'function') renderTools(); }
+    } catch (err) {}
+  });
   // there is no data folder in a browser
   document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('of'); if (b) b.hidden = true; });
 })();
