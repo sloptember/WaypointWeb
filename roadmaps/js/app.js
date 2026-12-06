@@ -52,6 +52,8 @@
     note: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
     pin: '<path d="M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3Z"/>',
     minus: '<path d="M5 12h14"/>',
+    vol: '<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    mute: '<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="m22 9-6 6M16 9l6 6"/>',
   };
   function icon(name) {
     const t = document.createElement('template');
@@ -60,6 +62,8 @@
   }
 
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  /** Ambient edge glow, as on Habit cards: nothing below 20% progress, growing to a subtle maximum. */
+  const glowOf = (p) => (p.total && p.score / p.total > 0.2 ? Math.min(0.85, ((p.score / p.total - 0.2) / 0.8) * 0.85) : 0).toFixed(2);
   const progressText = (p) =>
     p.total ? `${p.done} / ${p.total} ${p.pulses ? 'on track' : 'done'} · ${RM.percent(p)}%` : 'No tasks yet';
   const fileStem = (t) => t.replace(/[^\w\- ]+/g, '_').trim() || 'roadmap';
@@ -288,6 +292,27 @@
       });
   }
 
+  /** Speaker switch. It is the same setting as the one in Habits, so it also changes there. */
+  function soundBtn() {
+    const on = Sound.enabled();
+    return h(
+      'button',
+      {
+        class: 'btn ghost icon',
+        title: on ? 'Sound on (click to mute)' : 'Sound off (click to turn on)',
+        'aria-label': on ? 'Mute sound' : 'Turn sound on',
+        'aria-pressed': String(on),
+        onclick: () => {
+          Sound.setEnabled(!on);
+          lastSound = !on;
+          render();
+          Sound.play('done'); // silent when it was just muted
+        },
+      },
+      icon(on ? 'vol' : 'mute')
+    );
+  }
+
   // ------------------------------------------------- toasts, menus, tips
 
   const toastBox = h('div', { class: 'toasts', 'aria-live': 'polite' });
@@ -476,6 +501,7 @@
           n.image = img.get();
           n.labels = labs.get();
           state.roadmaps.unshift(n);
+          Sound.play('add');
           persist();
           go(`#/r/${n.id}`);
         }
@@ -523,6 +549,7 @@
         n.description = desc.value.trim();
         n.image = img.get();
         n.labels = labs.get();
+        Sound.play('add');
         change(
           () => {
             rm.nodes.push(n);
@@ -606,6 +633,7 @@
 
   function setDay(rm, t, day, on) {
     if (day > today) return;
+    Sound.play(on ? 'done' : 'undo');
     change(
       () => {
         const s = new Set(t.days);
@@ -618,6 +646,7 @@
   }
 
   function toggleCheck(rm, node, t) {
+    const wasComplete = RM.status(RM.nodeProgress(node, today)) === 'complete';
     change(
       () => {
         t.done = !t.done;
@@ -626,7 +655,11 @@
       { rm }
     );
     const p = RM.nodeProgress(node, today);
-    if (t.done && !p.pulses && RM.status(p) === 'complete') toast(`"${node.title}" complete! 🎉`);
+    const nodeDone = t.done && !p.pulses && RM.status(p) === 'complete' && !wasComplete;
+    const rp = RM.roadmapProgress(rm, today);
+    if (nodeDone && !rp.pulses && RM.status(rp) === 'complete') Sound.play('level');
+    else Sound.play(nodeDone ? 'all' : t.done ? 'done' : 'undo');
+    if (nodeDone) toast(`"${node.title}" complete! 🎉`);
   }
 
   function addEdge(rm, p, c) {
@@ -697,6 +730,7 @@
       { class: 'bar' },
       h('div', { class: 'brand' }, brandMark(), 'Roadmaps'),
       h('span', { class: 'grow' }),
+      soundBtn(),
       h('button', { class: 'btn', title: 'Import a roadmap or backup (.json)', onclick: () => fileInput.click() }, icon('upload'), h('span', { class: 'hide-sm' }, 'Import')),
       h('button', { class: 'btn', title: 'Download everything as one file', onclick: backup, disabled: !list.length }, icon('download'), h('span', { class: 'hide-sm' }, 'Backup')),
       h('button', { class: 'btn primary', title: 'New roadmap (N)', onclick: () => roadmapDialog(null) }, icon('plus'), 'New roadmap')
@@ -826,6 +860,7 @@
       'article',
       {
         class: `card s-${RM.status(p)}${rm.image ? ' has-cover' : ''}`,
+        style: { '--glow': glowOf(p) },
         tabindex: 0,
         'aria-label': `${rm.title}, ${progressText(p)}`,
         onclick: () => go(`#/r/${rm.id}`),
@@ -930,6 +965,7 @@
       h('button', { class: 'title-btn', title: 'Edit roadmap', onclick: () => roadmapDialog(rm) }, rm.image ? pic(rm.image, 'dot-img') : h('i', { class: 'dot' }), h('span', null, rm.title)),
       h('div', { class: 'hide-sm', style: { display: 'flex', 'align-items': 'center', gap: '10px' } }, progBar(p, '140px'), h('span', { class: 'dim small' }, progressText(p))),
       h('span', { class: 'grow' }),
+      soundBtn(),
       h('button', { class: 'btn', title: 'Add a node (N)', onclick: () => addNodeAtCentre() }, icon('plus'), h('span', { class: 'hide-sm' }, 'Node')),
       h('button', { class: 'btn icon', title: 'Fit to screen (F)', 'aria-label': 'Fit to screen', onclick: () => fit() }, icon('fit')),
       h(
@@ -973,7 +1009,7 @@
           tabindex: 0,
           role: 'button',
           'aria-label': `${n.title}: ${progressText(np)}`,
-          style: { width: `${W}px`, height: `${H}px` },
+          style: { width: `${W}px`, height: `${H}px`, '--glow': glowOf(np) },
         },
         h('div', { class: 'stripe' }),
         h('div', { class: 'main' }, n.image ? pic(n.image, 'thumb') : null, h('div', { class: 'text' }, h('div', { class: 'title' }, n.title), labelChips(n.labels, { max: 3 }))),
@@ -1420,6 +1456,7 @@
         h('span', { class: 'here' }, node.title)
       ),
       h('span', { class: 'grow' }),
+      soundBtn(),
       h('button', { class: 'btn', onclick: () => nodeDialog(rm, node) }, icon('edit'), h('span', { class: 'hide-sm' }, 'Edit node')),
       h(
         'button',
@@ -1516,6 +1553,7 @@
       const title = input.value.trim();
       if (!title) return input.focus();
       const task = RM.newTask(state, title, ui.newKind, ui.newWindow, ui.newTarget);
+      Sound.play('add');
       if (task.kind === 'pulse') ui.open.add(task.id); // open it, so past days can be filled in
       if (ui.filter === 'done') ui.filter = 'all';
       ui.newText = '';
@@ -1896,6 +1934,15 @@
     } catch (err) {
       /* ignore */
     }
+  });
+
+  // The shared sound switch was flipped in Habits: refresh the speaker button (only when it actually changed).
+  let lastSound = Sound.enabled();
+  addEventListener('storage', (e) => {
+    if (e.key !== Sound.KEY || Sound.enabled() === lastSound) return;
+    lastSound = Sound.enabled();
+    const typing = document.activeElement && document.activeElement.matches('input, textarea');
+    if (!ui.editing && !typing && !document.querySelector('dialog[open]')) render();
   });
 
   // Pulse scores change at midnight.
