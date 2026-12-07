@@ -54,6 +54,7 @@
     minus: '<path d="M5 12h14"/>',
     vol: '<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
     mute: '<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="m22 9-6 6M16 9l6 6"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>',
   };
   function icon(name) {
     const t = document.createElement('template');
@@ -251,6 +252,7 @@
     homeLabel: null,
     labelFilter: null,
     views: new Map(),
+    expanded: new Set(), // map nodes that are opened up to show their tasks, as "roadmapId:nodeId"
   };
   let pageKeys = null;
 
@@ -1065,18 +1067,35 @@
     for (const n of rm.nodes) {
       const np = progress.get(n.id);
       const st = RM.status(np);
+      const open = ui.expanded.has(`${rm.id}:${n.id}`);
       const el = h(
         'div',
         {
-          class: `node s-${st}${n.labels.length ? ' has-labs' : ''}`,
+          class: `node s-${st}${n.labels.length ? ' has-labs' : ''}${open ? ' open' : ''}`,
           'data-id': n.id,
           tabindex: 0,
           role: 'button',
           'aria-label': `${n.title}: ${progressText(np)}`,
-          style: { width: `${W}px`, height: `${H}px`, '--glow': glowOf(np) },
+          style: { width: `${W}px`, height: open ? 'auto' : `${H}px`, 'min-height': `${H}px`, '--glow': glowOf(np) },
         },
         h('div', { class: 'stripe' }),
+        h(
+          'button',
+          {
+            class: 'nx',
+            type: 'button',
+            title: open ? 'Hide tasks' : 'Show tasks',
+            'aria-label': open ? `Hide the tasks of ${n.title}` : `Show the tasks of ${n.title}`,
+            'aria-expanded': String(open),
+            onclick: (e) => {
+              e.stopPropagation();
+              toggleExpand(rm, n);
+            },
+          },
+          icon('chev')
+        ),
         h('div', { class: 'main' }, n.image ? pic(n.image, 'thumb') : null, h('div', { class: 'text' }, h('div', { class: 'title' }, n.title), labelChips(n.labels, { max: 3 }))),
+        open ? peekList(rm, n) : null,
         h(
           'div',
           { class: 'stats' },
@@ -1088,7 +1107,7 @@
       );
       place(el, pos.get(n.id));
       el.addEventListener('pointerenter', () => {
-        if (!gesture) showTip(el.getBoundingClientRect(), nodeTip(n, np));
+        if (!gesture && !open) showTip(el.getBoundingClientRect(), nodeTip(n, np));
       });
       el.addEventListener('pointerleave', hideTip);
       world.append(el);
@@ -1214,7 +1233,7 @@
     };
     canvas.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.target.closest('.canvas-foot button, .canvas-empty button')) return;
+      if (e.target.closest('.canvas-foot button, .canvas-empty button, .nx, .peek')) return;
       hideTip();
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 2) {
@@ -1349,7 +1368,7 @@
     });
     world.addEventListener('keydown', (e) => {
       const nodeEl = e.target.closest('.node');
-      if (!nodeEl) return;
+      if (!nodeEl || e.target.closest('button')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         go(`#/r/${rm.id}/n/${nodeEl.dataset.id}`);
@@ -1370,6 +1389,40 @@
       if (e.key === '0') return (zoomBy(1 / view.z), true);
       return false;
     };
+  }
+
+  /** Open or close a map node. The map is redrawn, so focus goes back to the arrow the person used. */
+  function toggleExpand(rm, n) {
+    const k = `${rm.id}:${n.id}`;
+    if (ui.expanded.has(k)) ui.expanded.delete(k);
+    else ui.expanded.add(k);
+    render();
+    const btn = document.querySelector(`.node[data-id="${n.id}"] .nx`);
+    if (btn) btn.focus();
+  }
+
+  /** The task list inside an expanded node: tick Checks, mark today for Pulses, without leaving the map. */
+  function peekList(rm, n) {
+    const { shown, more } = RM.peek(n, today);
+    return h(
+      'div',
+      { class: 'peek' },
+      shown.length
+        ? shown.map((t) => {
+            const on = RM.settled(t, today);
+            const pulse = t.kind === 'pulse';
+            const label = pulse ? (on ? 'Clear today' : 'Mark today as done') : on ? 'Mark as not done' : 'Mark as done';
+            return h(
+              'div',
+              { class: `peek-row${on ? ' done' : ''}` },
+              checkBtn(on, label, () => (pulse ? setDay(rm, t, today, !on) : toggleCheck(rm, n, t))),
+              h('span', { class: 'peek-t', title: t.title }, t.title),
+              pulse ? h('span', { class: 'peek-k' }, 'daily') : null
+            );
+          })
+        : h('div', { class: 'peek-empty' }, 'No tasks yet. Open the node to add some.'),
+      more ? h('div', { class: 'peek-more' }, `+ ${plural(more, 'more task')}. Open the node to see all`) : null
+    );
   }
 
   function nodeTip(n, np) {
