@@ -6,7 +6,7 @@ const path = require('path');
 const root = path.join(__dirname, '..', 'habits') + path.sep;
 // inline every <script src="js/x.js"> so jsdom runs the real app code
 const html = fs.readFileSync(root + 'index.html', 'utf8')
-  .replace(/<script src="(js\/[\w-]+\.js)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(root + f, 'utf8') + '</script>');
+  .replace(/<script src="((?:\.\.\/shared\/|js\/)[\w-]+\.js)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(root + f, 'utf8') + '</script>');
 let pass = 0, fail = 0; const allErrors = [];
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
 const pad = n => String(n).padStart(2, '0');
