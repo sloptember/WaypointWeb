@@ -3,6 +3,9 @@
    switching back is instant and nothing is lost. The chosen tab lives in the URL hash. */
 (function () {
   const TABS = ['habits', 'roadmaps'];
+  // in the Windows app the pages are served from app://, and the data lives on the computer, not in a browser
+  const hint = document.querySelector('.hint');
+  if (hint && location.protocol === 'app:') hint.textContent = 'Saved on this computer · back up from each section';
   const tabs = {};
   for (const id of TABS) tabs[id] = { btn: document.getElementById('tab-' + id), frame: document.getElementById('view-' + id), bb: document.querySelector('.bottombar [data-tab="' + id + '"]') };
   let current = null;
