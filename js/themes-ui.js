@@ -106,9 +106,11 @@
   function status() { label.textContent = 'Themes'; btn.title = (T.isCustom() ? 'Custom (based on ' + T.current().preset.name + ')' : T.current().preset.name) + ' · change the look of the whole site'; }
   function refresh() { status(); if (!panel.hidden) build(); }
 
-  function open() { panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); build(); const s = panel.querySelector('.tp-search'); if (s) s.focus(); }
-  function close(focus) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); }
+  function open() { panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); if (bb) bb.setAttribute('aria-expanded', 'true'); build(); const s = panel.querySelector('.tp-search'); if (s) s.focus(); }
+  function close(focus) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (bb) bb.setAttribute('aria-expanded', 'false'); if (focus) (bb && bb.offsetParent ? bb : btn).focus(); }
 
+  const bb = document.getElementById('bbThemes');   // the phone's bottom bar opens the same panel
+  if (bb) bb.addEventListener('click', e => { e.stopPropagation(); if (panel.hidden) open(); else close(); });
   btn.addEventListener('click', e => { e.stopPropagation(); if (panel.hidden) open(); else close(); });
   panel.addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => { if (!panel.hidden) close(); });
