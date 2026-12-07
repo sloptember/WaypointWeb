@@ -30,19 +30,7 @@ function hslToHex(h, s, l) {
   const to = v => Math.round((v + m) * 255).toString(16).padStart(2, '0');
   return '#' + to(r) + to(g) + to(b);
 }
-function computeAccent(hex) {
-  const [h, s, l0] = hexToHsl(hex);
-  const l = Math.min(0.9, Math.max(0.45, l0));            // keep it visible on the black background
-  const main = hslToHex(h, s, l), n = parseInt(main.slice(1), 16);
-  return {
-    main,
-    hi: hslToHex(h, s * 0.7, l * 0.66),                    // darker shade  -> high priority (slightly muted so it stays readable)
-    mn: hslToHex(h, Math.min(1, s * 1.1), l * 0.5),                    // deepest shade -> the Main habit
-    md: main,                                               // the accent    -> medium priority
-    lo: hslToHex(h, s, l + (1 - l) * 0.62),                 // lighter shade -> low priority
-    rgb: `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`
-  };
-}
+function computeAccent(hex) { return window.Accent.compute(hex); }   // shared/accent.js (also handles light themes)
 function applyAccent(hex) {
   ACC = computeAccent(HEXRE.test(hex) ? hex : DEFAULT_ACCENT);
   const st = document.documentElement.style;
@@ -83,4 +71,11 @@ function initTheme() {
   document.addEventListener('click', closePop);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('colorPop').hidden) { closePop(); $('tColor').focus(); } });
   markSwatches();
+  // follow the site theme: another page (the header's Themes panel) can change the colours or the accent
+  window.Theme.watch(() => {
+    window.Theme.apply({ accent: false });
+    const a = window.Store.site.get('accent');
+    if (HEXRE.test(a || '')) state.settings.accent = a.toLowerCase();
+    applyAccent(state.settings.accent); markSwatches();
+  });
 }
