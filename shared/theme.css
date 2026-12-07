@@ -1,0 +1,4 @@
+/* Extras that a theme can switch on (shared/theme.js sets data-font on the page). Linked by the shell, Habits and Roadmaps. */
+:root[data-font='dyslexia'] { --font: Verdana, 'Trebuchet MS', Tahoma, sans-serif; }
+:root[data-font='dyslexia'] body { font-family: Verdana, 'Trebuchet MS', Tahoma, sans-serif; letter-spacing: .03em; word-spacing: .14em; }
+:root[data-font='dyslexia'] body, :root[data-font='dyslexia'] p { line-height: 1.65; }
