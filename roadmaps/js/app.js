@@ -2080,7 +2080,8 @@
 
   // ------------------------------------------------------------- start
 
-  window.Accent.watch(() => {
+  window.Theme.watch(() => {   // the site theme or accent changed (header Themes panel, or the Habits colour picker)
+    window.Theme.apply({ accent: false });
     window.Accent.apply(pageColor);
     if (!pageColor && !ui.editing && !document.querySelector('dialog[open]')) render(); // swatches and cards follow it
   });
