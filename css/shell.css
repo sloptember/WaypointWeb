@@ -67,4 +67,22 @@ iframe[hidden] { display: none; }
 .tp-row.changed label::after { content: ' •'; color: var(--acc); }
 .tp-note { grid-column: 1 / -1; font-size: 12px; color: var(--mut); }
 .tp-note.warn { color: var(--red, #ff8f84); }
-@media (max-width: 640px) { .tbtn span { display: none; } .tp { right: 8px; top: 48px; } }
+
+/* Phone layout: the tabs move to a bottom bar within thumb reach, and the Themes panel opens as a sheet above it */
+.bottombar { display: none; }
+@media (max-width: 640px) {
+  html, body { height: 100dvh; }
+  .top { height: 40px; }
+  .tabs, .tbtn { display: none; }
+  .bottombar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .bottombar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 11px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .bottombar button svg { width: 22px; height: 22px; }
+  .bottombar button[aria-current='page'], .bottombar button[aria-expanded='true'] { color: var(--acc); }
+  .bottombar button:focus-visible { outline: 2px solid var(--acc); outline-offset: -4px; }
+  .tp { left: 8px; right: 8px; top: auto; width: auto; max-width: none; bottom: calc(64px + env(safe-area-inset-bottom)); max-height: min(72vh, 640px); }
+  .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tp-rows { grid-template-columns: 1fr; max-height: 28vh; }
+  .tp-row input[type=color] { width: 44px; height: 32px; }
+  .tp-search { font-size: 16px; }   /* 16px stops iOS zooming in when the box is focused */
+  .tp-chips button, .tp button.mini { padding: 6px 12px; }
+}
