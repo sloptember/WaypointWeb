@@ -27,15 +27,18 @@
     const to = v => Math.round((v + m) * 255).toString(16).padStart(2, '0');
     return '#' + to(r) + to(g) + to(b);
   }
-  function compute(hex) {
+  /** On a light page the accent must stay dark enough to read, and its "low" shade stays a visible tint. */
+  const isLight = () => typeof document !== 'undefined' && document.documentElement.dataset.scheme === 'light';
+  function compute(hex, light) {
+    if (light === undefined) light = isLight();
     const [h, s, l0] = hexToHsl(HEXRE.test(hex) ? hex : DEFAULT);
-    const l = Math.min(0.9, Math.max(0.45, l0));
+    const l = light ? Math.min(0.55, Math.max(0.25, l0)) : Math.min(0.9, Math.max(0.45, l0));
     const main = hslToHex(h, s, l), n = parseInt(main.slice(1), 16);
     return {
       main, md: main,
       hi: hslToHex(h, s * 0.7, l * 0.66),
       mn: hslToHex(h, Math.min(1, s * 1.1), l * 0.5),
-      lo: hslToHex(h, s, l + (1 - l) * 0.62),
+      lo: hslToHex(h, s, l + (1 - l) * (light ? 0.45 : 0.62)),
       rgb: (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255)
     };
   }
