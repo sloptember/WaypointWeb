@@ -9,6 +9,8 @@
   <a href="https://sloptember.github.io/WaypointWeb/">Open the app</a>
 </p>
 
+*Made by Qasim Tariq and Abdul Rauf, with Claude. See [Credits](#11-credits-and-license).*
+
 > **Waypoint is a working name.** See [Renaming the app](#renaming-the-app) if you want to change it.
 
 ---
@@ -516,6 +518,12 @@ On GitHub's free plan, Pages only works for **public** repositories. If a deploy
 
 ## 11. Credits and license
 
-- **Habit Tracker** by Qasim Tariq.
-- **Roadmaps** by Abdul Rauf (originally [roadmap_web](https://github.com/sloptember/roadmap_web)), restyled to match the Habit Tracker and extended with images, labels, sound, the Habit card look and opened nodes. The separate-storage design and per-roadmap colours are by Abdul Rauf too.
-- Both are MIT licensed. See [`LICENSE`](LICENSE).
+Waypoint is made by **Qasim Tariq** and **Abdul Rauf**, as equal partners, with help from **Claude**.
+
+| Who | What they made |
+|---|---|
+| **Qasim Tariq** | The **Habit Tracker**: habits, points, streaks, levels, charts and the heatmap. The look of the whole site. The idea of putting both apps together as Waypoint. |
+| **Abdul Rauf** | The **Roadmaps** app (originally [roadmap_web](https://github.com/sloptember/roadmap_web)): roadmaps, nodes, Check and Pulse tasks, the map and import/export. The separate storage for each app (`shared/store.js`), per-roadmap colours and the tests that go with them. |
+| **Claude** (an AI assistant made by [Anthropic](https://www.anthropic.com/)) | Worked with both of them to turn the apps into one web app: restyled Roadmaps to match Habits, and added images, labels, sound, the Habit card look, expandable map nodes and this guide. |
+
+Both apps are MIT licensed. See [`LICENSE`](LICENSE).
