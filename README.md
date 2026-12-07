@@ -1,97 +1,501 @@
 <h1 align="center">Waypoint</h1>
 
 <p align="center">
-  Daily habits and learning roadmaps in one place.<br>
-  Plain HTML, CSS and JavaScript. No build step, no server, no account. Your data stays in your browser.
+  <b>Build daily habits. Plan what you're learning. One calm, dark page.</b><br>
+  No account, no install, no server. Everything you enter stays in your own browser.
 </p>
 
-> **Waypoint is a working name.** To rename it, change the text in `index.html` (title, header), `js/shell.js` (tab titles) and this file.
+<p align="center">
+  <a href="https://sloptember.github.io/WaypointWeb/">Open the app</a>
+</p>
+
+> **Waypoint is a working name.** See [Renaming the app](#renaming-the-app) if you want to change it.
 
 ---
 
-## Two apps, one look
+## Contents
 
-| Tab | What it is |
+1. [What is this?](#1-what-is-this)
+2. [Quick start (2 minutes)](#2-quick-start-2-minutes)
+3. [Habits: the full guide](#3-habits-the-full-guide)
+4. [Roadmaps: the full guide](#4-roadmaps-the-full-guide)
+5. [Things both apps share](#5-things-both-apps-share)
+6. [Your data: where it lives and how to keep it safe](#6-your-data-where-it-lives-and-how-to-keep-it-safe)
+7. [Keyboard shortcuts](#7-keyboard-shortcuts)
+8. [Troubleshooting and FAQ](#8-troubleshooting-and-faq)
+9. [What's in each file](#9-whats-in-each-file)
+10. [For developers: run, test, deploy](#10-for-developers-run-test-deploy)
+11. [Credits and license](#11-credits-and-license)
+
+---
+
+## 1. What is this?
+
+Waypoint is two small apps inside one page. Switch between them with the tabs at the top.
+
+| Tab | Use it for | In one sentence |
+|---|---|---|
+| **Habits** | Things you want to do every day | Tick a habit each day, build streaks, earn points, level up and watch your charts grow. |
+| **Roadmaps** | Things you want to learn or finish | Lay out topics as a map, give each one a checklist and daily habits, and see progress fill in. |
+
+Both apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows.
+
+**Good to know before you start**
+
+- It works offline once loaded, because there is nothing to talk to. There is no server and no login.
+- Your data is saved **in this browser on this device**. That makes it private, but it also means you should make backups (see [section 6](#6-your-data-where-it-lives-and-how-to-keep-it-safe)).
+- It works best on a computer. The layout fits one screen with no page scrolling.
+
+---
+
+## 2. Quick start (2 minutes)
+
+**Your first habit**
+
+1. Open the **Habits** tab.
+2. Click the box that says **Add a habit**, type something small (for example *Drink water*) and press **Enter**.
+3. Click the **round circle** on the left of the card. It fills with your accent colour: you've done it today.
+4. Look at the right side. Your streak, points and charts have started.
+
+**Your first roadmap**
+
+1. Open the **Roadmaps** tab and click **New roadmap** (or press **N**).
+2. Give it a title, for example *Learn Spanish*, and click **Create**.
+3. Click **Node** (or press **N**) and add your first topic, for example *Greetings*.
+4. Click the node to open its page, type a task such as *Learn 10 greetings* and press **Enter**.
+5. Tick the task. The node and the roadmap show their progress.
+
+That's the whole idea. The rest of this guide explains every control.
+
+---
+
+## 3. Habits: the full guide
+
+### 3.1 The screen
+
+The screen has two halves.
+
+- **Left side: your habits.** The date and a row of small buttons at the top, a progress bar for today, the **Add a habit** box, and then one card per habit.
+- **Right side: your numbers.** A habit picker and time-range tabs at the top, then four panels: **Overview**, **Completion** graph, **Comparison** graph and **Heatmap**.
+
+### 3.2 Adding and managing habits
+
+| I want to... | Do this |
 |---|---|
-| **Habits** | The Habit Tracker, unchanged: cards with priorities (Main / High / Med / Low), streaks, points and levels, four chart types, heatmap, movable panels. |
-| **Roadmaps** | Plan what you're learning as a graph of topics, each with a checklist (**Check**) and daily habits (**Pulse**). Based on [roadmap_web](https://github.com/sloptember/roadmap_web). |
+| Add a habit | Type a name in **Add a habit** and press **Enter**. Names can be up to 60 characters. |
+| Choose its importance when adding | Click one of the four small coloured dots next to the box *before* pressing Enter: **Main**, **High**, **Med** or **Low**. |
+| Mark it done today | Click the round circle on the card. You can also focus the card and press **Space** or **Enter**. |
+| Mark or un-mark a past day | Each card shows the last 7 days as small squares. Click a square to flip that day. Today has a ring around it. |
+| Rename it | Double-click the name, or focus the card and press **F2**. Press **Enter** to save or **Esc** to cancel. |
+| Change its priority later | Click the little label on the card (for example *High · 30*). Each click moves to the next priority. |
+| Reorder habits | Drag a card by its grip (the dotted handle), or focus a card and press **Alt + Up / Down**. The small arrow buttons do the same. |
+| Archive a habit | Click the archive button on the card. It stops counting from today but its history is kept. |
+| Bring an archived habit back | Turn on **Show archived habits** in the toolbar, then click the restore button on its card. |
+| Delete a habit | Click the **x** on the card, or focus it and press **Delete**. This removes its history too, so use Archive if you might want it later. |
 
-Roadmaps now looks like the Habit Tracker: black background, white text, **one accent colour with shades**. The accent is shared: **pick a colour in Habits and Roadmaps (and the header) change with it.** Progress states are shades of that colour instead of red / amber / green.
+> **Why can't I tick days before a habit existed?** Tracking starts on the day you create the habit, and this start date is locked on purpose. Days before it (and days while a habit was archived) are greyed out. This keeps your streaks and totals honest.
 
-Each roadmap can also have **its own colour** (pick it when creating or editing a roadmap). Its card and every screen inside it use that colour, with the same shading as the accent. The first swatch is the site colour.
+### 3.3 The toolbar (top of the left side)
 
-## What's new in Roadmaps
+From left to right:
 
-- **Images.** Add an image **link** to a roadmap, a node or a task. Roadmaps get a cover image on their card, nodes get a thumbnail on the graph and a banner on their page, tasks get a thumbnail and a full image when opened. The edit dialogs show a live preview. Only `http://` and `https://` links are accepted, and a dead link just hides the image.
-- **Labels.** Tag a roadmap, node or task: type a label and press **Enter** (or comma). Labels are tinted with shades of the accent colour, and the same label always gets the same shade. Click a label to **filter**: on the home page to find roadmaps, on a node page to filter its checklist. The home search also matches labels.
-- **Descriptions** were already there for all three (Markdown); they sit alongside the new fields.
-- Files exported from Roadmaps include the images and labels. Files without them still import, and files from the desktop Roadmaps app still work.
-- The light theme is gone, to keep a single look.
-
-## Where is my data?
-
-In your browser's local storage, with each app in its own namespace (`shared/store.js`):
-
-| Key | What |
+| Button | What it does |
 |---|---|
-| `waypoint/habits/...` | Habits' data |
-| `waypoint/roadmaps/...` | Roadmaps' data |
-| `waypoint/site/...` | settings every app shares: the accent colour and the sound switch |
+| **Accent colour** | Pick a colour swatch or choose a **Custom colour**. The whole site, including Roadmaps and the header, changes with it. |
+| **Sound** | Turns the little chimes on or off for both apps. Shortcut: **Ctrl + M**. |
+| **Hide completed** | Hides cards you've already done today so you only see what's left. |
+| **Show archived** | Shows or hides archived habits at the bottom of the list. |
+| **Sort** | Sorts by Priority, Most done, Least done, Oldest habit or Newest habit. |
 
-Apps never call `localStorage` directly. Each opens its own namespace with `Store.app('name')`; reading another app's data takes an explicit, read-only `Store.peek('name')` (nothing uses it today). On GitHub Pages every site of the same owner shares one storage origin, so the prefix also keeps Waypoint apart from the stand-alone [roadmap_web](https://github.com/sloptember/roadmap_web). The first visit copies data from the old keys (`habit-tracker-v1`, `roadmaps-web/v1`) and leaves those keys as they are.
+### 3.4 Priorities, points, streaks and levels
 
-Nothing is uploaded anywhere. That also means:
+Every habit has a priority. It decides how many points a completed day is worth.
 
-- Another browser, device or private window starts empty.
-- Clearing site data deletes it. **Back up from each tab now and then**: *Export backup* in Habits, *Backup* in Roadmaps. Importing the file restores it.
+| Priority | Points per day |
+|---|---|
+| **Main** | 50 |
+| **High** | 30 |
+| **Med** | 20 |
+| **Low** | 10 |
 
-## Run it locally
+- **Only one habit can be Main at a time.** If you make another habit Main, the old one steps down to its previous priority (you get an Undo button). Days you earned while a habit was Main keep their 50 points even after you move Main to something else.
+- **Streak bonus.** Each day in a row adds **+10%** to that habit's points, up to **double** (x2.0) after ten days in a row.
+- **Perfect Day bonus.** If you finish *every* active habit on a day, that day gets **+25%** extra.
+- **Levels.** Points add up to your level. Level 2 needs 300 points, level 3 needs 900, level 4 needs 1,800, and the gaps keep growing. The ten level names are: Seed, Sprout, Seedling, Sapling, Shrub, Young Tree, Tree, Grove, Forest and Ancient Forest.
+- Everything is **calculated from your tick history every time**. Nothing is stored as a "score", so changing a past day updates all your numbers correctly.
 
-Any static server works:
+**A card glows softly** as a streak grows. It's just a visual reward: the longer the streak, the brighter the thin edge.
+
+### 3.5 The right side: reading your numbers
+
+**The picker and range tabs (top).** The drop-down chooses **All habits** or one habit. The tabs **30D, 90D, 1Y, 5Y, All** set the time range. Both control all four panels.
+
+**Overview.** Current streak, best streak and completion rate, then points for **Today**, **This month** and **This year**, your **Level**, and an XP bar showing progress to the next level.
+
+**Completion graph.** Your completion over the chosen range. Use the small switcher above the chart to change the chart type. Hover the chart to see the exact values for a day.
+
+**Comparison graph.** Compares **this month vs last month** or **this year vs last year**, with the difference shown next to the legend.
+
+**Heatmap.** One square per day of the year. Brighter squares mean more done. Use the arrows next to the year to look at other years. It also shows *Tracking since* with the date your tracking began.
+
+### 3.6 Rearranging the panels
+
+- **Drag a panel by its grip** onto another panel to swap places. With keyboard focus on a grip, press the **arrow keys** to move it one slot.
+- **Click a panel's title** to collapse or expand it.
+- Your arrangement is saved. **Reset layout** (bottom of the page) puts everything back, and you get an Undo.
+
+### 3.7 Backups (Habits)
+
+At the bottom of the right side:
+
+- **Export backup** downloads a `.json` file with all your habits and history.
+- **Import backup** replaces *everything* in Habits with the contents of a backup file. It asks you to confirm first and keeps a copy of your current data in the browser before replacing it.
+- *Open data folder* only exists in the desktop version and is hidden on the web.
+
+---
+
+## 4. Roadmaps: the full guide
+
+### 4.1 The idea
+
+A **roadmap** is a plan for one big goal. It's made of **nodes** (topics), and each node holds **tasks**. You can link nodes together to show what leads to what.
+
+```
+Roadmap  (for example "Learn Spanish")
+ ├─ Node: Greetings            <- a topic, drawn as a box on the map
+ │   ├─ Check: Learn 10 greetings        <- a task you do once
+ │   └─ Pulse: Speak for 10 minutes      <- a task you repeat every day
+ ├─ Node: Numbers  (linked after Greetings)
+ └─ Node: Food     (linked after Numbers)
+```
+
+### 4.2 The two kinds of task
+
+| Kind | Meaning | How it works |
+|---|---|---|
+| **Check** | Something you do **once**. | Tick it when it's done. |
+| **Pulse** | A **daily habit** inside a topic. | You mark each day you did it. It is judged over a recent window of days. |
+
+**How a Pulse is judged.** A Pulse has two settings:
+
+- **Window**: how many recent days to look at (default **30**, up to **365**).
+- **Target**: what percentage of those days you aim to do it (default **80%**).
+
+You are **on track** when the days you marked, divided by the window length, reach the target. For example, with a 30-day window and an 80% target you need at least 24 marked days. Today only counts once you've marked it. In the node's progress, a Pulse counts as a *fraction* (days done out of the window) and turns fully complete when you're on track.
+
+> Pulses are for habits where one missed day shouldn't ruin everything, like "No sugar" or "Practise guitar". A Check is for finish-once things, like "Read chapter 3".
+
+### 4.3 The home screen
+
+The home screen lists all your roadmaps as cards.
+
+- **Search box.** Press **/** to jump to it. It matches roadmap titles, descriptions and **labels**.
+- **Label filters.** Click a label chip to show only roadmaps with that label.
+- **Today.** If any of your nodes have Pulses, a **Today** section collects every daily Pulse from *all* roadmaps in one list, so you can tick them in one place. Each row links to its node.
+- **Each card** shows the title, a short description, how many tasks and nodes it has, and a progress bar. Cards with progress get a soft glow. The **...** menu on a card has **Open, Edit, Duplicate, Export as JSON** and **Delete roadmap**.
+- **New roadmap** creates one (shortcut **N**). The dashed *New roadmap* card does the same.
+
+### 4.4 The map (graph) screen
+
+Open a roadmap to see its nodes as boxes on a map.
+
+| I want to... | Do this |
+|---|---|
+| Add a node | Click **Node** or press **N**. Or right-click empty space and choose **Add node here**. |
+| Open a node | Click it, or press **Enter** on a focused node, or use the right-click menu. |
+| Move a node | Drag it. Its position is remembered. Use **Back to automatic position** in its menu to undo that. |
+| Link two nodes | Drag from the small **handle** on a node and drop it **onto another node**. |
+| Create a new next step quickly | Drag the handle onto **empty space**. A new linked node appears there. |
+| Remove a link | Right-click the link line and choose **Remove link**. |
+| Tidy everything | Use the **...** menu and choose **Auto layout**. |
+| Zoom | Use the **+ / −** buttons, the keys **+** and **−**, or the mouse wheel. Press **0** to reset the zoom. |
+| See the whole map | Click **Fit to screen** or press **F**. |
+| Go back to the home screen | Click **Roadmaps** or press **Esc**. |
+
+Each node shows its title, a progress bar and its state. A node is in one of four states, shown with shades of your accent colour:
+
+- **Empty**: no tasks yet.
+- **Not started**: it has tasks but no progress.
+- **In progress**: some progress.
+- **Complete**: everything is done (and every Pulse is on track).
+
+### 4.5 The node page
+
+The node page is where you work day to day.
+
+- **Add a task.** Choose **Check** or **Pulse**, type the task, press **Enter**. For a Pulse you can set its window and target before adding it.
+- **Tick a task** with the round circle.
+- **Open a task** (click it) to edit its title, notes, image link and labels. An open Pulse also shows a grid of its recent days, where you can fill in days you forgot to mark.
+- **Reorder tasks** by dragging the grip on the left.
+- **+ Next step** adds a new node that follows this one.
+- Press **N** to jump into the add-task box, and **Esc** to go back to the map.
+- The bin button deletes the node. If the node has tasks you're asked to confirm, and afterwards you get an **Undo**.
+
+### 4.6 Descriptions, labels and images
+
+Roadmaps, nodes and tasks can each have a **description**, **labels** and an **image**.
+
+**Descriptions** support simple Markdown:
+
+```text
+**bold**   - bullet list   [link title](https://example.com)
+```
+
+**Labels** are small tags such as *Reading*, *Week 1* or *Hard*.
+
+- Type a label and press **Enter** or **comma** to add it. Press **Backspace** on an empty box to remove the last one.
+- Up to **8 labels** each, up to **24 characters** each. Duplicates are ignored regardless of capital letters.
+- A label is tinted with one of four shades of your accent colour, and the same label always gets the same shade.
+- **Click a label to filter**: on the home screen it filters roadmaps, on a node page it filters the checklist.
+
+**Images** are **links only**. Paste the web address of an image (it must start with `http://` or `https://`) and a live preview appears.
+
+- A roadmap's image becomes the **cover** of its card.
+- A node's image is a thumbnail on the map and a banner on its page.
+- A task's image is a thumbnail, and shows full-size when you open the task.
+- If a link is broken the picture is simply hidden. Nothing else breaks.
+- You can't upload files from your computer. Host the image somewhere and paste the link.
+
+### 4.7 Backing up, importing and sharing roadmaps
+
+- **Backup** (home screen) downloads *all* your roadmaps as one file.
+- **Export as JSON** (card menu or map menu) downloads just *one* roadmap, which is handy for sharing.
+- **Import** reads either kind of file. You get an **Undo** after importing.
+- Exported files include your images and labels. Files **without** them still import fine, and files from the desktop Roadmaps app work too.
+
+---
+
+## 5. Things both apps share
+
+**One accent colour.** Change it in **Habits → Accent colour**. The header, the Roadmaps tab and every progress state recolour live, even if Roadmaps is already open.
+
+**One sound switch.** The chimes are generated by your browser (there are no audio files). Switch them in Habits (**Ctrl + M** or the speaker button) or in Roadmaps (the speaker button in the header). It is the *same* setting, so muting in one mutes the other.
+
+| Moment | Sound |
+|---|---|
+| Tick a habit or task | A soft chime |
+| Un-tick | A lower "undo" tone |
+| Add a habit, task, node or roadmap | A short "add" sound |
+| Finish everything for the day in Habits, or finish a whole node in Roadmaps | A bigger chime |
+| Level up in Habits, or finish a whole roadmap | The biggest chime |
+
+**Tabs.** Click a tab or press **Left / Right arrow** while a tab is focused. The web address ends in `#habits` or `#roadmaps`, so you can bookmark either one directly.
+
+---
+
+## 6. Your data: where it lives and how to keep it safe
+
+Waypoint has **no server**. It saves into your browser's *local storage* for the website address you opened. There are two separate stores, one for each app.
+
+**What that means in practice**
+
+- Nothing is uploaded anywhere. Nobody else can see your data.
+- A **different browser, a different device or a private window** starts empty.
+- **Clearing your browser's site data deletes your habits and roadmaps.**
+- If your browser's storage is full or blocked, the app shows a message telling you to make a backup.
+
+**A simple backup habit**
+
+1. Once a week (or after a big change), open **Habits** and click **Export backup**.
+2. Open **Roadmaps** and click **Backup**.
+3. Keep both files somewhere safe, like a cloud folder.
+
+**Moving to another device or browser:** export on the old one, open the app on the new one and use **Import**.
+
+> Remember that *Import backup* in Habits **replaces** all Habits data. Roadmaps import **adds** the roadmaps in the file to what you already have.
+
+---
+
+## 7. Keyboard shortcuts
+
+**Anywhere in Habits**
+
+| Keys | Action |
+|---|---|
+| **Ctrl + N** | Jump to the *Add a habit* box |
+| **Ctrl + M** | Sound on / off |
+
+**With a habit card focused** (click it or move to it with Tab)
+
+| Keys | Action |
+|---|---|
+| **Up / Down** | Move focus to the previous or next card |
+| **Space** or **Enter** | Tick or un-tick today |
+| **Alt + Up / Down** | Move the card up or down |
+| **F2** | Rename |
+| **Delete** | Delete the habit |
+
+**Roadmaps home**
+
+| Keys | Action |
+|---|---|
+| **N** | New roadmap |
+| **/** | Focus the search box |
+
+**Roadmaps map**
+
+| Keys | Action |
+|---|---|
+| **N** | Add a node |
+| **F** | Fit the whole map on screen |
+| **+** / **-** | Zoom in / out |
+| **0** | Reset zoom |
+| **Esc** | Back to the home screen |
+| **Enter** or **Space** | Open the focused node (a plain click opens it too) |
+| **Menu key** or **Shift + F10** | Open the focused node's menu |
+
+**Roadmaps node page**
+
+| Keys | Action |
+|---|---|
+| **N** | Jump to the add-task box |
+| **Esc** | Back to the map |
+| **Enter** | Add the typed task |
+| **Ctrl + Enter** | Save in the edit dialogs |
+
+---
+
+## 8. Troubleshooting and FAQ
+
+**My habits or roadmaps disappeared.**
+You are probably in a different browser, a private window, or the site data was cleared. Open the app in the browser you normally use. If you have a backup file, use **Import**.
+
+**I can't tick a day.**
+The day is before the habit was created, or the habit was archived on that day. Those days are locked on purpose.
+
+**I made the wrong habit Main.**
+Use the **Undo** button on the message that appears, or just set the right habit as Main. Only one Main exists at a time.
+
+**Roadmaps didn't change colour when I picked a new accent.**
+Pick the colour in **Habits** (the Roadmaps tab has no colour picker). The Roadmaps tab updates by itself. If it ever doesn't, reload the page.
+
+**There is no sound.**
+Check the speaker button is on (not crossed out). Browsers only allow sound after you've clicked something on the page, so click once, then try again. Also check your device volume.
+
+**My image doesn't show.**
+The link must start with `http://` or `https://` and point straight at an image. Some sites block other sites from showing their images. Try an image hosted somewhere else.
+
+**I get a "not a valid backup" message.**
+You picked the wrong file. Habits backups come from *Export backup* in Habits, and Roadmaps files come from *Backup* or *Export as JSON* in Roadmaps. They are not interchangeable.
+
+**Is my data private?**
+Yes. It is stored only in your browser. Whoever has access to your browser profile could see it, so back up and treat it like any other personal file.
+
+**Does it work on a phone?**
+It opens, but it is designed for a computer-sized screen.
+
+**Can several people share one set of data?**
+No. There is no account or sync. Share a single roadmap by sending its exported file.
+
+**Where did the old per-roadmap colours and light theme go?**
+They were removed so the whole site has one consistent look. A roadmap's old `color` is still saved inside files so nothing breaks, but it no longer changes how things look.
+
+---
+
+## 9. What's in each file
+
+If you're curious (or want to change something), this is the whole project.
+
+```
+index.html                  The page you open: a header with the two tabs.
+css/shell.css               Styles for that header and the tabs.
+js/shell.js                 Switches tabs, remembers the tab in the address (#habits / #roadmaps).
+
+shared/accent.js            Reads your accent colour and shares it with every part of the site.
+shared/sound.js             The chimes and the one shared sound switch.
+
+habits/                     The Habit Tracker.
+  index.html                Its page: the layout of the cards and the four panels.
+  styles.css                Its look.
+  web.css                   Small web-only tweaks (hides the desktop drag strip).
+  js/web-api.js             Replaces the desktop app's file access with browser storage and file downloads.
+  js/state.js               The single "state" object: loads, cleans and saves your data.
+  js/actions.js             Everything that changes data: add, tick, rename, archive, priority, sort.
+  js/score.js               Points, streak bonus, Perfect Day bonus and levels.
+  js/stats.js               Streaks, completion rates and the card glow.
+  js/render-cards.js        Draws the habit cards on the left.
+  js/render-panel.js        Draws the Overview and fills the right-hand panels.
+  js/charts.js              Draws the completion graph and heatmap.
+  js/compare.js             Draws the month / year comparison.
+  js/layout.js              Movable and collapsible panels.
+  js/theme.js               The accent colour picker and colour shades.
+  js/sound.js               The chimes used inside Habits.
+  js/toast.js               The little "Undo" messages.
+  js/helpers.js             Dates, icons and small utilities.
+  js/app.js                 Starts everything and handles keyboard shortcuts.
+
+roadmaps/                   The Roadmaps app.
+  index.html                Its page.
+  css/style.css             The original layout styles.
+  css/habit-theme.css       The Habit look: colours, cards, labels, images, glow.
+  js/core.js                The data: roadmaps, nodes, tasks, Pulse scoring, map layout, import and export.
+  js/app.js                 Every screen: home, map, node page, dialogs, menus, sounds.
+
+tests/                      Automatic checks (habits, roadmaps and sound).
+tools/serve.js              A tiny local web server for trying the site on your computer.
+.github/workflows/pages.yml Runs the tests, then publishes the site to GitHub Pages.
+package.json                Project info and the `npm start` / `npm test` commands.
+LICENSE                     MIT license and credits.
+```
+
+**Why are the two apps in separate frames?** Both were written as plain scripts that share one global scope and have generic CSS. Running each in its own frame stops them overwriting each other, and keeps the Habit Tracker's code exactly as it is on the desktop.
+
+**Why no framework or build step?** So that anyone can open the files, read them and change them. There is nothing to install except the test tool.
+
+---
+
+## 10. For developers: run, test, deploy
+
+### Run it on your computer
+
+You need [Node.js](https://nodejs.org/) installed.
 
 ```bash
-npm start            # http://localhost:8080  (tiny built-in server, nothing to install for this part)
-# or
-python -m http.server 8000
+npm start
 ```
 
-Opening `index.html` straight from disk won't work in every browser, because the two sections load in frames.
+Then open <http://localhost:8080>. You can change the port with `PORT=3000 npm start`. Any static server also works, for example `python -m http.server 8000`.
 
-## Deploy to GitHub Pages
+> Opening `index.html` straight from disk won't work in every browser, because the two apps load in frames.
 
-This repo has a workflow (`.github/workflows/pages.yml`) that runs the tests and publishes the site.
-
-1. **Settings → Pages → Build and deployment → Source: GitHub Actions** (one time).
-2. Push to `main`. After a minute the site is at `https://<owner>.github.io/<repo>/`.
-
-On GitHub's free plan, Pages only works for **public** repositories.
-
-## How it's put together
-
-```
-index.html, css/shell.css, js/shell.js   the header and the two tabs (each section runs in its own frame)
-shared/store.js                          per-app storage namespaces, shared site settings, one-time move from the old keys
-shared/accent.js                         the site accent (and per-roadmap colours) as --acc/--mn/--hi/--md/--lo
-shared/sound.js                          chimes for apps other than Habits; the on/off switch is a site setting
-habits/                                  the desktop Habit Tracker renderer, as is
-  js/web-api.js                          browser stand-in for the desktop bridge (its namespace, shared settings, backups)
-  web.css                                drops the desktop drag strip
-roadmaps/                                roadmap_web, restyled and extended
-  css/habit-theme.css                    the Habit Tracker look + styles for images and labels
-  js/core.js                             data, scoring, layout, import/export (images and labels live here)
-  js/app.js                              screens and dialogs
-tests/                                   habits.test.js (the original 230 tests), store.test.js, roadmaps.test.js, sound.test.js
-```
-
-Why frames? Both apps are written as plain scripts that share one global scope (`state`, `render`, `$`…), and both have generic CSS. Running each in its own frame keeps them from clobbering each other, and lets the Habit Tracker code stay exactly as it is on the desktop.
-
-## Tests
+### Run the tests
 
 ```bash
 npm install
 npm test
 ```
 
-## Credits
+This runs three test files: the Habit Tracker tests, the Roadmaps tests (including images and labels) and the sound tests. They must stay green. When you change behaviour, add a test for it.
 
-Habit Tracker © Qasim Tariq. Roadmaps web © Abdul Rauf. Both MIT licensed, see `LICENSE`.
+### Publish with GitHub Pages
+
+This repository already has the workflow (`.github/workflows/pages.yml`). It runs the tests and, if they pass, publishes the site.
+
+1. In the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions** (one time only).
+2. Push to `main`. After about a minute the site is live at `https://<owner>.github.io/<repo>/`.
+
+On GitHub's free plan, Pages only works for **public** repositories. If a deploy fails with a one-off artifact error, open the run in the **Actions** tab and choose **Re-run all jobs**.
+
+### Renaming the app
+
+"Waypoint" is a working name. Change it in:
+
+- `index.html` (the page title and header),
+- `js/shell.js` (the tab titles),
+- `package.json` (the `name`),
+- this README.
+
+### Notes for contributors
+
+- Keep the style: black background, white text, **one accent colour with shades** (`--acc`, `--mn`, `--hi`, `--md`, `--lo`).
+- Roadmaps image links must stay `http` or `https` only.
+- Sound ramps must never target a value of zero or below.
+- Habits' start date is locked to the day a habit is created. Don't add a way to edit it.
+
+---
+
+## 11. Credits and license
+
+- **Habit Tracker** by Qasim Tariq.
+- **Roadmaps** by Abdul Rauf (originally [roadmap_web](https://github.com/sloptember/roadmap_web)), restyled to match the Habit Tracker and extended with images, labels, sound and the Habit card look.
+- Both are MIT licensed. See [`LICENSE`](LICENSE).
