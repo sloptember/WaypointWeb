@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Waypoint</title>
     <meta name="description" content="Daily habits and learning roadmaps in one place. Runs in your browser; your data stays on your device." />
     <meta name="theme-color" content="#0b0c0f" />
@@ -36,6 +36,11 @@
       <iframe id="view-habits" data-src="habits/index.html" title="Habits" role="tabpanel" aria-labelledby="tab-habits" hidden></iframe>
       <iframe id="view-roadmaps" data-src="roadmaps/index.html" title="Roadmaps" role="tabpanel" aria-labelledby="tab-roadmaps" hidden></iframe>
     </main>
+    <nav class="bottombar" aria-label="Sections">
+      <button type="button" data-tab="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg><span>Habits</span></button>
+      <button type="button" data-tab="roadmaps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" /></svg><span>Roadmaps</span></button>
+      <button type="button" id="bbThemes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14.5" cy="7.5" r="1" /></svg><span>Themes</span></button>
+    </nav>
     <section id="themePanel" class="tp" role="dialog" aria-label="Themes" hidden></section>
     <noscript><p style="padding: 24px">Waypoint needs JavaScript.</p></noscript>
     <script src="js/shell.js"></script>
