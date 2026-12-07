@@ -526,4 +526,8 @@ Waypoint is made by **Qasim Tariq** and **Abdul Rauf**, as equal partners, with 
 | **Abdul Rauf** | The **Roadmaps** app (originally [roadmap_web](https://github.com/sloptember/roadmap_web)): roadmaps, nodes, Check and Pulse tasks, the map and import/export. The separate storage for each app (`shared/store.js`), per-roadmap colours and the tests that go with them. |
 | **Claude** (an AI assistant made by [Anthropic](https://www.anthropic.com/)) | Worked with both of them to turn the apps into one web app: restyled Roadmaps to match Habits, and added images, labels, sound, the Habit card look, expandable map nodes and this guide. |
 
-Both apps are MIT licensed. See [`LICENSE`](LICENSE).
+### Who owns it, and how you can use it
+
+Waypoint is owned by **Qasim Tariq** and **Abdul Rauf**, equally. **Everyone is free to use it, copy it, change it and share it**, for any purpose. The rules are in the MIT licence in [`LICENSE`](LICENSE), which only asks that its copyright notice stays with the code.
+
+**Claude was used to build this project.** Claude, an AI assistant made by Anthropic, helped write much of the code, the tests and this guide, working with Qasim and Abdul, who directed the work and made the decisions. If you share or build on Waypoint, please keep this note so people know how it was made.
