@@ -99,5 +99,17 @@ ok(RM.wouldCycle([[1, 2], [2, 3]], 3, 1), 'a loop is detected'); ok(!RM.wouldCyc
 eq(RM.percent({ done: 0, total: 2, score: 1.999 }), 99, 'never rounds up to 100%');
 ok(RM.NODE_H >= 100, 'nodes are tall enough for a thumbnail and labels');
 
+// ---- expanded map nodes: what they show
+{
+  const td = '2026-12-07', n = RM.newNode(state, 'Peek');
+  let pk = RM.peek(n, td); eq([pk.shown.length, pk.more, pk.left], [0, 0, 0], 'a node with no tasks peeks at nothing');
+  for (let i = 0; i < 9; i++) n.tasks.push(RM.newTask(state, 'Task ' + i, i % 3 === 0 ? 'pulse' : 'check'));
+  n.tasks[1].done = true; n.tasks[0].days = [td];
+  pk = RM.peek(n, td);
+  eq(pk.shown.map(t => t.title), ['Task 0', 'Task 1', 'Task 2', 'Task 3', 'Task 4', 'Task 5'], 'shows the first tasks in their own order');
+  eq(pk.more, 3, 'counts the tasks that are not shown'); eq(pk.left, 7, 'counts what is still open today (ticked check and marked pulse are settled)');
+  eq(RM.peek(n, td, 20).more, 0, 'nothing hidden when the cap is large');
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
