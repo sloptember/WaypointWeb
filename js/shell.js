@@ -34,6 +34,6 @@
     location.hash = next; tabs[next].btn.focus();
   });
 
-  window.Accent.watch();          // recolour the header when Habits changes the accent
+  window.Theme.watch();           // follow the theme and accent, whichever page changes them
   show(fromHash());
 })();
