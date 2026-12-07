@@ -420,7 +420,7 @@ You picked the wrong file. Habits backups come from *Export backup* in Habits, a
 Yes. It is stored only in your browser. Whoever has access to your browser profile could see it, so back up and treat it like any other personal file.
 
 **Does it work on a phone?**
-It opens, but it is designed for a computer-sized screen.
+Yes. On a phone the tabs move to a bottom bar (Habits, Roadmaps, Themes) and Habits becomes one column. Your data lives in each browser, so use Export/Import (or Backup) to move it to your phone.
 
 **Can several people share one set of data?**
 No. There is no account or sync. Share a single roadmap by sending its exported file.
@@ -477,7 +477,7 @@ roadmaps/                   The Roadmaps app.
   js/core.js                The data: roadmaps, nodes, tasks, Pulse scoring, map layout, what an opened node shows, import and export.
   js/app.js                 Every screen: home, map, node page, dialogs, menus, sounds.
 
-tests/                      Automatic checks (habits, roadmaps, sound and storage).
+tests/                      Automatic checks (habits, roadmaps, sound, storage, themes).
 tools/serve.js              A tiny local web server for trying the site on your computer.
 .github/workflows/pages.yml Runs the tests, then publishes the site to GitHub Pages.
 package.json                Project info and the `npm start` / `npm test` commands.
