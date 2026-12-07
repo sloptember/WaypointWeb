@@ -38,7 +38,7 @@ Waypoint is two small apps inside one page. Switch between them with the tabs at
 | **Habits** | Things you want to do every day | Tick a habit each day, build streaks, earn points, level up and watch your charts grow. |
 | **Roadmaps** | Things you want to learn or finish | Lay out topics as a map, give each one a checklist and daily habits, and see progress fill in. |
 
-Both apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows.
+Both apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
 
 **Good to know before you start**
 
@@ -202,7 +202,9 @@ Open a roadmap to see its nodes as boxes on a map.
 | I want to... | Do this |
 |---|---|
 | Add a node | Click **Node** or press **N**. Or right-click empty space and choose **Add node here**. |
-| Open a node | Click it, or press **Enter** on a focused node, or use the right-click menu. |
+| Open a node's page | Click the node, or press **Enter** on a focused node, or use the right-click menu. |
+| Peek inside a node | Click the small **arrow** at the top right of the node. It opens up and lists the node's tasks. Click the arrow again to close it. |
+| Tick tasks from the map | In an opened node, click the circle next to a task. A Check is ticked; a daily Pulse is marked for today. |
 | Move a node | Drag it. Its position is remembered. Use **Back to automatic position** in its menu to undo that. |
 | Link two nodes | Drag from the small **handle** on a node and drop it **onto another node**. |
 | Create a new next step quickly | Drag the handle onto **empty space**. A new linked node appears there. |
@@ -212,12 +214,14 @@ Open a roadmap to see its nodes as boxes on a map.
 | See the whole map | Click **Fit to screen** or press **F**. |
 | Go back to the home screen | Click **Roadmaps** or press **Esc**. |
 
-Each node shows its title, a progress bar and its state. A node is in one of four states, shown with shades of your accent colour:
+Each node shows its title, a progress bar and its state. A node is in one of four states, shown with shades of the roadmap's colour:
 
 - **Empty**: no tasks yet.
 - **Not started**: it has tasks but no progress.
 - **In progress**: some progress.
 - **Complete**: everything is done (and every Pulse is on track).
+
+**About opened nodes.** An opened node shows its first **six** tasks, a small **daily** tag on Pulses, and a line such as *+ 2 more tasks* when there are more (open the node's page to see them all). It **floats above the map**: it covers the nodes underneath it and nothing moves, so your layout is never changed. Close it with its arrow to reach what's underneath. Nodes you opened stay open while you work, but they all start closed again when you reload the page.
 
 ### 4.5 The node page
 
@@ -231,9 +235,11 @@ The node page is where you work day to day.
 - Press **N** to jump into the add-task box, and **Esc** to go back to the map.
 - The bin button deletes the node. If the node has tasks you're asked to confirm, and afterwards you get an **Undo**.
 
-### 4.6 Descriptions, labels and images
+### 4.6 Descriptions, labels, colours and images
 
-Roadmaps, nodes and tasks can each have a **description**, **labels** and an **image**.
+Roadmaps, nodes and tasks can each have a **description**, **labels** and an **image**. Roadmaps can also have a **colour**.
+
+**Colour.** In the roadmap's dialog (**New roadmap** or **Edit**) pick a swatch. The first swatch is the *site colour*, then come some presets, and the **+** swatch opens a custom colour. The roadmap's card, its Today items and every screen inside it use that colour, with the same lighter and darker shading as the accent. The home page and the rest of the site keep the shared accent.
 
 **Descriptions** support simple Markdown:
 
@@ -245,7 +251,7 @@ Roadmaps, nodes and tasks can each have a **description**, **labels** and an **i
 
 - Type a label and press **Enter** or **comma** to add it. Press **Backspace** on an empty box to remove the last one.
 - Up to **8 labels** each, up to **24 characters** each. Duplicates are ignored regardless of capital letters.
-- A label is tinted with one of four shades of your accent colour, and the same label always gets the same shade.
+- A label is tinted with one of four shades of the colour around it, and the same label always gets the same shade.
 - **Click a label to filter**: on the home screen it filters roadmaps, on a node page it filters the checklist.
 
 **Images** are **links only**. Paste the web address of an image (it must start with `http://` or `https://`) and a live preview appears.
@@ -267,9 +273,9 @@ Roadmaps, nodes and tasks can each have a **description**, **labels** and an **i
 
 ## 5. Things both apps share
 
-**One accent colour.** Change it in **Habits → Accent colour**. The header, the Roadmaps tab and every progress state recolour live, even if Roadmaps is already open.
+**One accent colour.** Change it in **Habits → Accent colour**. The header, the Roadmaps home page and every roadmap that uses the *site colour* recolour live, even if Roadmaps is already open. (A roadmap with its own colour keeps it.)
 
-**One sound switch.** The chimes are generated by your browser (there are no audio files). Switch them in Habits (**Ctrl + M** or the speaker button) or in Roadmaps (the speaker button in the header). It is the *same* setting, so muting in one mutes the other.
+**One sound switch.** The chimes are generated by your browser (there are no audio files). Switch them in Habits (**Ctrl + M** or the speaker button) or in Roadmaps (the speaker button in the header). It is the *same* site-wide setting, so muting in one mutes the other.
 
 | Moment | Sound |
 |---|---|
@@ -285,7 +291,15 @@ Roadmaps, nodes and tasks can each have a **description**, **labels** and an **i
 
 ## 6. Your data: where it lives and how to keep it safe
 
-Waypoint has **no server**. It saves into your browser's *local storage* for the website address you opened. There are two separate stores, one for each app.
+Waypoint has **no server**. It saves into your browser's *local storage* for the website address you opened. Each app keeps its data in its own **namespace**, so one app can't overwrite the other's:
+
+| Key starts with | What it holds |
+|---|---|
+| `waypoint/habits/` | Habits' data |
+| `waypoint/roadmaps/` | Roadmaps' data |
+| `waypoint/site/` | Settings every app shares: the accent colour and the sound switch |
+
+All sites published under the same `github.io` account share one browser storage area, so the `waypoint/` prefix also keeps Waypoint apart from other sites, such as the stand-alone [roadmap_web](https://github.com/sloptember/roadmap_web). The first time you open this version it **copies** data from the older keys (`habit-tracker-v1` and `roadmaps-web/v1`) into the new places and leaves the old keys untouched.
 
 **What that means in practice**
 
@@ -341,7 +355,8 @@ Waypoint has **no server**. It saves into your browser's *local storage* for the
 | **+** / **-** | Zoom in / out |
 | **0** | Reset zoom |
 | **Esc** | Back to the home screen |
-| **Enter** or **Space** | Open the focused node (a plain click opens it too) |
+| **Enter** or **Space** | Open the focused node's page (a plain click opens it too) |
+| **Tab**, then **Enter** on the arrow | Open or close a node's task list |
 | **Menu key** or **Shift + F10** | Open the focused node's menu |
 
 **Roadmaps node page**
@@ -367,7 +382,7 @@ The day is before the habit was created, or the habit was archived on that day. 
 Use the **Undo** button on the message that appears, or just set the right habit as Main. Only one Main exists at a time.
 
 **Roadmaps didn't change colour when I picked a new accent.**
-Pick the colour in **Habits** (the Roadmaps tab has no colour picker). The Roadmaps tab updates by itself. If it ever doesn't, reload the page.
+The accent is picked in **Habits**. A roadmap that has *its own colour* keeps it on purpose. Edit the roadmap and choose the first swatch (*Site colour*) to make it follow the accent again. If something still looks stale, reload the page.
 
 **There is no sound.**
 Check the speaker button is on (not crossed out). Browsers only allow sound after you've clicked something on the page, so click once, then try again. Also check your device volume.
@@ -387,8 +402,11 @@ It opens, but it is designed for a computer-sized screen.
 **Can several people share one set of data?**
 No. There is no account or sync. Share a single roadmap by sending its exported file.
 
-**Where did the old per-roadmap colours and light theme go?**
-They were removed so the whole site has one consistent look. A roadmap's old `color` is still saved inside files so nothing breaks, but it no longer changes how things look.
+**Is there a light theme?**
+No. The site is dark only, to keep one consistent look.
+
+**How do I see what's inside a node without opening it?**
+Click the small arrow at the top right of the node on the map. See [section 4.4](#44-the-map-graph-screen).
 
 ---
 
@@ -401,14 +419,15 @@ index.html                  The page you open: a header with the two tabs.
 css/shell.css               Styles for that header and the tabs.
 js/shell.js                 Switches tabs, remembers the tab in the address (#habits / #roadmaps).
 
-shared/accent.js            Reads your accent colour and shares it with every part of the site.
-shared/sound.js             The chimes and the one shared sound switch.
+shared/store.js             Saved data: gives each app its own namespace, holds the shared site settings, and moves old data over once.
+shared/accent.js            The site accent colour (and per-roadmap colours) as shades for every part of the site.
+shared/sound.js             The chimes used by Roadmaps, and the one site-wide sound switch.
 
 habits/                     The Habit Tracker.
   index.html                Its page: the layout of the cards and the four panels.
   styles.css                Its look.
   web.css                   Small web-only tweaks (hides the desktop drag strip).
-  js/web-api.js             Replaces the desktop app's file access with browser storage and file downloads.
+  js/web-api.js             Replaces the desktop app's file access with its browser storage namespace and file downloads.
   js/state.js               The single "state" object: loads, cleans and saves your data.
   js/actions.js             Everything that changes data: add, tick, rename, archive, priority, sort.
   js/score.js               Points, streak bonus, Perfect Day bonus and levels.
@@ -427,11 +446,11 @@ habits/                     The Habit Tracker.
 roadmaps/                   The Roadmaps app.
   index.html                Its page.
   css/style.css             The original layout styles.
-  css/habit-theme.css       The Habit look: colours, cards, labels, images, glow.
-  js/core.js                The data: roadmaps, nodes, tasks, Pulse scoring, map layout, import and export.
+  css/habit-theme.css       The Habit look: colours, cards, labels, images, glow, opened nodes.
+  js/core.js                The data: roadmaps, nodes, tasks, Pulse scoring, map layout, what an opened node shows, import and export.
   js/app.js                 Every screen: home, map, node page, dialogs, menus, sounds.
 
-tests/                      Automatic checks (habits, roadmaps and sound).
+tests/                      Automatic checks (habits, roadmaps, sound and storage).
 tools/serve.js              A tiny local web server for trying the site on your computer.
 .github/workflows/pages.yml Runs the tests, then publishes the site to GitHub Pages.
 package.json                Project info and the `npm start` / `npm test` commands.
@@ -465,7 +484,7 @@ npm install
 npm test
 ```
 
-This runs three test files: the Habit Tracker tests, the Roadmaps tests (including images and labels) and the sound tests. They must stay green. When you change behaviour, add a test for it.
+This runs four test files: the Habit Tracker tests, the storage tests, the Roadmaps tests (including images, labels and opened nodes) and the sound tests. They must stay green. When you change behaviour, add a test for it. The tests also run automatically on every pull request.
 
 ### Publish with GitHub Pages
 
@@ -487,7 +506,8 @@ On GitHub's free plan, Pages only works for **public** repositories. If a deploy
 
 ### Notes for contributors
 
-- Keep the style: black background, white text, **one accent colour with shades** (`--acc`, `--mn`, `--hi`, `--md`, `--lo`).
+- Keep the style: black background, white text, **one accent colour with shades** (`--acc`, `--mn`, `--hi`, `--md`, `--lo`). A roadmap's own colour is shaded the same way.
+- Apps never call `localStorage` directly. Open your own namespace with `Store.app('name')` (see `shared/store.js`). Reading another app's data needs an explicit, read-only `Store.peek('name')`.
 - Roadmaps image links must stay `http` or `https` only.
 - Sound ramps must never target a value of zero or below.
 - Habits' start date is locked to the day a habit is created. Don't add a way to edit it.
@@ -497,5 +517,5 @@ On GitHub's free plan, Pages only works for **public** repositories. If a deploy
 ## 11. Credits and license
 
 - **Habit Tracker** by Qasim Tariq.
-- **Roadmaps** by Abdul Rauf (originally [roadmap_web](https://github.com/sloptember/roadmap_web)), restyled to match the Habit Tracker and extended with images, labels, sound and the Habit card look.
+- **Roadmaps** by Abdul Rauf (originally [roadmap_web](https://github.com/sloptember/roadmap_web)), restyled to match the Habit Tracker and extended with images, labels, sound, the Habit card look and opened nodes. The separate-storage design and per-roadmap colours are by Abdul Rauf too.
 - Both are MIT licensed. See [`LICENSE`](LICENSE).
