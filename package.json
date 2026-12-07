@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "start": "node tools/serve.js",
-    "test": "node tests/habits.test.js && node tests/store.test.js && node tests/roadmaps.test.js && node tests/sound.test.js"
+    "test": "node tests/habits.test.js && node tests/store.test.js && node tests/roadmaps.test.js && node tests/sound.test.js && node tests/theme.test.js"
   },
   "devDependencies": { "jsdom": "^25.0.1" }
 }
