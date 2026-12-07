@@ -9,16 +9,22 @@
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
+  /** One theme tile: a small picture of the app in that theme (header strip, two habit cards, a button), its name and its main colours. */
   function tile(p, cur) {
     const b = el('button', 'tile'); b.type = 'button'; b.dataset.id = p.id;
     b.setAttribute('aria-pressed', String(p.id === cur.preset.id));
-    const pv = el('span', 'pv'); pv.style.background = p.t.bg; pv.style.borderColor = p.t.line;
-    const c = el('i', 'c'); c.style.background = p.t.card; c.style.borderColor = p.t.line;
-    const a = el('i', 'a'); a.style.background = p.acc;
-    const t = el('i', 't'); t.style.background = p.t.text;
-    const m = el('i', 'm'); m.style.background = p.t.mut;
-    pv.append(c, a, t, m);
-    b.append(pv, el('span', 'nm', p.name));
+    const t = p.t;
+    const pv = el('span', 'pv'); pv.style.background = t.bg; pv.style.borderColor = t.line;
+    const box = (cls, bg, border) => { const x = el('i', cls); if (bg) x.style.background = bg; if (border) x.style.borderColor = border; return x; };
+    const bar = box('bar', t.panel, t.line);                         // the header strip
+    bar.append(box('dot', p.acc), box('ln', t.mut));
+    const r1 = box('row r1', t.card, t.line); r1.append(box('ck', p.acc), box('ln', t.text));          // a ticked habit
+    const r2 = box('row r2', t.card, t.line); r2.append(box('ck off', null, t.mut), box('ln', t.mut)); // an open one
+    pv.append(bar, r1, r2, box('btn', p.acc));
+    const foot = el('span', 'foot'), nm = el('span', 'nm', p.name), sw = el('span', 'sw');
+    for (const c of [t.bg, t.card, t.text, p.acc]) { const d = el('i'); d.style.background = c; sw.append(d); }
+    foot.append(nm, sw);
+    b.append(pv, foot);
     b.title = p.name;
     b.onclick = () => { T.choose(p.id); refresh(); };
     return b;
@@ -51,7 +57,7 @@
     head.append(now, reset);
 
     const tools = el('div', 'tp-tools');
-    const search = el('input', 'tp-search'); search.type = 'search'; search.placeholder = 'Search themes (discord, aqua, high contrast…)';
+    const search = el('input', 'tp-search'); search.type = 'search'; search.placeholder = 'Search themes…';
     search.setAttribute('aria-label', 'Search themes'); search.value = query;
     search.oninput = () => { query = search.value; list(); };
     const chips = el('div', 'tp-chips');
