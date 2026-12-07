@@ -4,7 +4,7 @@
 (function () {
   const TABS = ['habits', 'roadmaps'];
   const tabs = {};
-  for (const id of TABS) tabs[id] = { btn: document.getElementById('tab-' + id), frame: document.getElementById('view-' + id) };
+  for (const id of TABS) tabs[id] = { btn: document.getElementById('tab-' + id), frame: document.getElementById('view-' + id), bb: document.querySelector('.bottombar [data-tab="' + id + '"]') };
   let current = null;
 
   function show(id) {
@@ -13,6 +13,7 @@
       const on = k === id;
       t.btn.setAttribute('aria-selected', String(on));
       t.btn.tabIndex = on ? 0 : -1;
+      if (t.bb) t.bb.setAttribute('aria-current', on ? 'page' : 'false');
       t.frame.hidden = !on;
       if (on && !t.frame.getAttribute('src')) t.frame.src = t.frame.dataset.src;
     }
@@ -26,7 +27,11 @@
   }
 
   const fromHash = () => location.hash.replace('#', '');
-  for (const id of TABS) tabs[id].btn.addEventListener('click', () => { if (fromHash() !== id) location.hash = id; else show(id); });
+  for (const id of TABS) {
+    const go = () => { if (fromHash() !== id) location.hash = id; else show(id); };
+    tabs[id].btn.addEventListener('click', go);
+    if (tabs[id].bb) tabs[id].bb.addEventListener('click', go);   // the phone's bottom bar
+  }
   window.addEventListener('hashchange', () => show(fromHash()));
   document.querySelector('.tabs').addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
