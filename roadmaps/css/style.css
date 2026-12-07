@@ -110,7 +110,7 @@ select {
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-acc, #fff);
 }
 .btn.primary:hover {
   background: color-mix(in srgb, var(--accent) 85%, #fff);
@@ -193,7 +193,7 @@ textarea.input {
 }
 .seg button.on {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-acc, #fff);
 }
 
 .num {
