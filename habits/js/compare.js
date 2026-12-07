@@ -44,12 +44,12 @@ function renderCompare() {
   const ticks = W < 460 ? c.ticks.filter((_, j) => j % 2 === 0) : c.ticks;   // fewer labels when narrow
   const type = state.settings.cmpChart, X = xScale(type, L, iw, n), Y = v => T + ih * (1 - v / 100);
   let h = '';
-  [0, 50, 100].forEach(v => { h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1b1d23"/><text x="${L - 8}" y="${Y(v) + 3}" text-anchor="end">${v}%</text>`; });
+  [0, 50, 100].forEach(v => { h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--chart-line)"/><text x="${L - 8}" y="${Y(v) + 3}" text-anchor="end">${v}%</text>`; });
   ticks.forEach(i => { h += `<text x="${X(i)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${c.xl(i)}</text>`; });
   const hasData = c.cur.some(v => v != null) || c.prev.some(v => v != null);
   if (hasData) h += plotCompare(c.cur, c.prev, { type, X, Y, y0: Y(0), iw, n, id: 'agCmp' }, c.dots);
   else h += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No data yet</text>`;
-  h += `<line id="cxc" y1="${T}" y2="${T + ih}" stroke="#2a2d35" display="none"/>`;
+  h += `<line id="cxc" y1="${T}" y2="${T + ih}" style="stroke:var(--chart-cross)" display="none"/>`;
   $('gc').innerHTML = h;
   cpts = Array.from({ length: n }, (_, i) => ({ x: X(i), a: c.cur[i], b: c.prev[i], y: c.cur[i] != null ? Y(c.cur[i]) : c.prev[i] != null ? Y(c.prev[i]) : null }));
 
