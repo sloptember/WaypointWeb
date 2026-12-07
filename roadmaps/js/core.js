@@ -152,6 +152,14 @@
   /** Nothing left to do today: a ticked Check, or a Pulse marked today. */
   RM.settled = (t, today) => (t.kind === 'pulse' ? t.days.includes(today) : t.done);
 
+  /** What an expanded node shows on the map: its tasks in their own order, capped, plus how many are not shown. */
+  RM.PEEK_MAX = 6;
+  RM.peek = (node, today, max = RM.PEEK_MAX) => ({
+    shown: node.tasks.slice(0, max),
+    more: Math.max(0, node.tasks.length - max),
+    left: node.tasks.filter((t) => !RM.settled(t, today)).length,
+  });
+
   // ------------------------------------------------------------- state
 
   RM.newState = () => ({ format: FORMAT, nextId: 1, theme: 'system', roadmaps: [] });
