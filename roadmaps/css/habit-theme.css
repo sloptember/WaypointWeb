@@ -41,16 +41,16 @@
 
 body { font-size: 14px; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #262932; border-radius: 6px; border: 2px solid var(--bg); }
-::-webkit-scrollbar-thumb:hover { background: #343843; }
+::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 6px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-hi); }
 img[hidden] { display: none !important; }
 
 /* text on the accent colour is dark, as in the habit tracker */
 .btn.primary,
-.seg button.on { color: #0b0c0f; }
+.seg button.on { color: var(--on-acc, #0b0c0f); }
 .btn.primary:hover { background: var(--lo); }
-.check svg { color: #0b0c0f; }
-.btn.danger.solid { color: #0b0c0f; }
+.check svg { color: var(--on-acc, #0b0c0f); }
+.btn.danger.solid { color: var(--ink, #0b0c0f); }
 
 /* flatter, quieter chrome */
 .bar { background: var(--bg); border-bottom: 1px solid var(--track); }
@@ -92,7 +92,7 @@ dialog { width: min(520px, calc(100vw - 32px)); background: var(--panel); border
 .lab.more { --lc: var(--dim); }
 button.lab { cursor: pointer; }
 button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
-.lab.on { background: var(--lc); color: #0b0c0f; border-color: var(--lc); }
+.lab.on { background: var(--lc); color: var(--ink, #0b0c0f); border-color: var(--lc); }
 .lab .x { border: 0; background: none; padding: 0 0 0 2px; cursor: pointer; color: inherit; opacity: 0.7; font-size: 14px; line-height: 1; }
 .lab .x:hover { opacity: 1; }
 .label-filter { margin: 10px 0 0; }
@@ -151,7 +151,7 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
   box-shadow: none;
   transition: border-color .15s, background .15s, transform .5s ease;
 }
-.card:hover, .node:hover, .today-item:hover, .task:hover { background: #13151b; border-color: var(--line-hi); transform: none; }
+.card:hover, .node:hover, .today-item:hover, .task:hover { background: var(--card-hover); border-color: var(--line-hi); transform: none; }
 .card { --glow: 0; min-height: 0; transform: scale(calc(1 + var(--glow) * .012)); }
 .card:hover { transform: scale(calc(1 + var(--glow) * .012)); }
 
@@ -184,7 +184,7 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 /* card text: name, then small uppercase meta */
 .card .body { padding: 12px 14px 14px 18px; }
 .card h3 { font-size: 15px; font-weight: 400; margin: 0 34px 3px 0; }
-.card .stats, .node .stats { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8a8e98; }
+.card .stats, .node .stats { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
 .card .pct { font-size: 13px; letter-spacing: 0; color: var(--text); font-weight: 400; }
 .card p { font-size: 13px; }
 .card .more { opacity: 0; transition: opacity .15s; }
@@ -192,9 +192,9 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 .node .title { font-weight: 400; font-size: 14.5px; }
 .node { padding: 10px 12px 10px 18px; }
 .today-item .t div:first-child { color: var(--text); }
-.today-item a { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8a8e98; }
+.today-item a { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
 .badge { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
-.kind-tag { border: 0; color: #8a8e98; letter-spacing: .12em; padding: 0; }
+.kind-tag { border: 0; color: var(--sub); letter-spacing: .12em; padding: 0; }
 
 /* progress: thin accent bar, like the Habits progress line */
 .prog { height: 3px; background: var(--line); }
@@ -205,7 +205,7 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 .s-complete { --s: var(--lo); }
 
 /* the tick: a round circle, accent when done, like a Habit card's dot */
-.check { width: 22px; height: 22px; border: 1.5px solid #3a3e48; border-radius: 50%; transition: background .15s, border-color .15s, transform .15s; }
+.check { width: 22px; height: 22px; border: 1.5px solid var(--faint); border-radius: 50%; transition: background .15s, border-color .15s, transform .15s; }
 .check:hover { border-color: var(--accent); background: transparent; }
 .check.on { background: var(--accent); border-color: var(--accent); }
 .check svg { width: 12px; height: 12px; color: var(--bg); }
@@ -214,8 +214,8 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 .task { padding-left: 4px; }
 .task.open { border-color: rgba(var(--acc-rgb), .4); background: var(--panel); }
 .task-title { color: var(--text); }
-.task.done .task-title { color: var(--mut); text-decoration-color: #3a3e48; }
-.task .grip { color: #3a3e48; }
+.task.done .task-title { color: var(--mut); text-decoration-color: var(--faint); }
+.task .grip { color: var(--faint); }
 .tools .btn.icon { color: var(--mut); }
 
 /* quiet header buttons, like the Habits toolbar */
@@ -229,7 +229,7 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 .card { overflow: visible; }                 /* so the edge glow is not clipped */
 .card .cover { border-radius: 11px 11px 0 0; }
 @media (hover: none) { .card .more { opacity: 1; } }
-.toast { border: 1px solid #262932; border-radius: 10px; background: var(--panel); }
+.toast { border: 1px solid var(--line-hi); border-radius: 10px; background: var(--panel); }
 .toast.error { border-color: var(--red); }
 
 /* ---- expandable map nodes: a small arrow opens the node and lists its tasks; it floats above the map ---- */
@@ -243,14 +243,14 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 .node .nx:hover, .node .nx:focus-visible { color: var(--text); background: var(--line); }
 .node.open .nx svg { transform: rotate(180deg); }
 .node .main { padding-right: 20px; }
-.node.open { z-index: 5; border-color: var(--line-hi); box-shadow: 0 14px 34px rgba(0, 0, 0, .65); }
+.node.open { z-index: 5; border-color: var(--line-hi); box-shadow: var(--shadow-pop); }
 .node.open:hover { background: var(--card); }
 .node .peek { margin: 8px 0 6px; padding-top: 6px; border-top: 1px solid var(--line); cursor: default; }
 .node .peek-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
 .node .peek-row .check { flex: none; width: 16px; height: 16px; border-width: 1.5px; }
 .node .peek-row .check svg { width: 9px; height: 9px; }
 .node .peek-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
-.node .peek-row.done .peek-t { color: var(--mut); text-decoration: line-through; text-decoration-color: #3a3e48; }
-.node .peek-k { flex: none; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: #8a8e98; }
+.node .peek-row.done .peek-t { color: var(--mut); text-decoration: line-through; text-decoration-color: var(--faint); }
+.node .peek-k { flex: none; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
 .node .peek-empty, .node .peek-more { font-size: 11.5px; color: var(--mut); padding: 3px 0; }
 @media (prefers-reduced-motion: reduce) { .node .nx svg { transition: none; } }
