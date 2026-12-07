@@ -40,6 +40,8 @@ function renderHeat() {
   const PY = Math.max(9, Math.min(cw / 54, byH)), PX = Math.max(9, Math.min(cw / 54, PY * 1.45)), CX = PX - 3, CY = PY - 3;
   $('hm').setAttribute('viewBox', `0 0 ${(54 * PX).toFixed(1)} ${(16 + 7 * PY).toFixed(1)}`);
   $('hm').style.width = (54 * PX).toFixed(0) + 'px';
+  // on a narrow screen the year scrolls sideways: start at today (once per year shown) so the recent weeks are in view
+  if ($('hmwrap').dataset.pos !== String(Y)) { $('hmwrap').dataset.pos = String(Y); if (Y === new Date().getFullYear()) $('hmwrap').scrollLeft = 1e5; }
   let h = '', i = 0;
   for (let d = new Date(jan); d.getFullYear() === Y; d = addD(d, 1), i++) {
     const col = Math.floor((i + off) / 7), row = (i + off) % 7, k = dk(d), x = (col * PX).toFixed(1), y = (16 + row * PY).toFixed(1);
