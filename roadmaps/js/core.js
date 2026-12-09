@@ -38,15 +38,20 @@
   // shared accent colour. Colours are shaded the same way as the accent (shared/accent.js).
 
   // ------------------------------------------------- images and labels
-  RM.MAX_LABELS = 8;
-  RM.MAX_LABEL_LEN = 24;
-  RM.LABEL_SHADES = 4; // labels are tinted with one of four shades of the accent colour
+  // Labels are colours, not words: a fixed palette of eight. A node or task holds a list of colour ids.
+  RM.LABEL_COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
+  RM.MAX_LABELS = RM.LABEL_COLORS.length;
+  RM.LABEL_HEX = { red: '#e5534b', orange: '#f0883e', yellow: '#e3b341', green: '#57ab5a', teal: '#2fb5b0', blue: '#539bf5', purple: '#986ee2', pink: '#e275ad' };
+  RM.LABEL_SHADES = RM.LABEL_COLORS.length;
 
-  /** An image link must be http(s). Anything else (data:, javascript:, junk) becomes ''. */
+  /** An image is an http(s) link, or "local:<name>": a picture the desktop app copied into its own folder. Anything else becomes ''. */
+  RM.LOCAL_IMAGE = /^local:[a-f0-9]{24}\.(png|jpg|gif|webp|bmp)$/;
+  RM.isLocalImage = (u) => typeof u === 'string' && RM.LOCAL_IMAGE.test(u);
   RM.cleanImage = (u) => {
     if (typeof u !== 'string') return '';
     u = u.trim();
     if (!u || u.length > 2000) return '';
+    if (RM.isLocalImage(u)) return u;
     try {
       const x = new URL(u);
       return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : '';
@@ -55,39 +60,36 @@
     }
   };
 
-  /** Array or comma-separated text -> trimmed, de-duplicated (ignoring case) labels. */
+  /** Older saves used words ("Python", "exam"). The same word always turns into the same colour, so nothing is lost. */
+  RM.labelColor = (label) => {
+    const l = String(label).trim().toLowerCase();
+    if (RM.LABEL_COLORS.includes(l)) return l;
+    let h = 0;
+    for (const ch of l) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return RM.LABEL_COLORS[h % RM.LABEL_COLORS.length];
+  };
+  /** Array (or comma-separated text from an old file) -> colour ids, no repeats, in the palette's order of first use. */
   RM.cleanLabels = (v) => {
     const raw = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [];
     const out = [];
-    const seen = new Set();
     for (const x of raw) {
-      if (typeof x !== 'string') continue;
-      const l = x.replace(/\s+/g, ' ').trim().slice(0, RM.MAX_LABEL_LEN).trim();
-      if (!l || seen.has(l.toLowerCase())) continue;
-      seen.add(l.toLowerCase());
-      out.push(l);
-      if (out.length >= RM.MAX_LABELS) break;
+      if (typeof x !== 'string' || !x.trim()) continue;
+      const c = RM.labelColor(x);
+      if (!out.includes(c)) out.push(c);
     }
     return out;
   };
+  /** Kept for the chips: the palette index of a colour. */
+  RM.labelShade = (label) => Math.max(0, RM.LABEL_COLORS.indexOf(RM.labelColor(label)));
 
-  /** The same label always gets the same shade, so a label reads the same everywhere. */
-  RM.labelShade = (label) => {
-    let h = 0;
-    for (const ch of label.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    return h % RM.LABEL_SHADES;
-  };
-
-  /** Every distinct label used in a roadmap (itself, its nodes and their tasks), sorted. */
+  /** Every colour used in a roadmap's nodes and their tasks, in palette order. */
   RM.allLabels = (rm) => {
-    const m = new Map();
-    const add = (list) => (list || []).forEach((l) => m.set(l.toLowerCase(), m.get(l.toLowerCase()) || l));
-    add(rm.labels);
+    const used = new Set();
     for (const n of rm.nodes) {
-      add(n.labels);
-      for (const t of n.tasks) add(t.labels);
+      (n.labels || []).forEach((l) => used.add(l));
+      for (const t of n.tasks) (t.labels || []).forEach((l) => used.add(l));
     }
-    return [...m.values()].sort((a, b) => a.localeCompare(b));
+    return RM.LABEL_COLORS.filter((c) => used.has(c));
   };
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -190,7 +192,8 @@
       o.labels = RM.cleanLabels(o.labels);
     };
     for (const rm of state.roadmaps) {
-      fix(rm);
+      rm.image = ''; // a roadmap itself has no picture or labels any more: they belong to its nodes and tasks
+      rm.labels = [];
       for (const n of rm.nodes || []) {
         fix(n);
         for (const t of n.tasks || []) fix(t);
@@ -365,8 +368,8 @@
     if (RM.hasCycle([...keys], edges)) fail('The links between nodes form a loop.');
 
     const rm = RM.newRoadmap(state, file.title.trim(), file.description || '', file.color);
-    rm.image = RM.cleanImage(file.image);
-    rm.labels = RM.cleanLabels(file.labels);
+    rm.image = '';
+    rm.labels = [];
     const idOf = new Map();
     for (const n of nodes) {
       const node = RM.newNode(state, n.title, Array.isArray(n.pos) && n.pos.length === 2 ? [+n.pos[0], +n.pos[1]] : null);
