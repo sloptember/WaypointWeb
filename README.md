@@ -191,8 +191,7 @@ You are **on track** when the days you marked, divided by the window length, rea
 
 The home screen lists all your roadmaps as cards.
 
-- **Search box.** Press **/** to jump to it. It matches roadmap titles, descriptions and **labels**.
-- **Label filters.** Click a label chip to show only roadmaps with that label.
+- **Search box.** Press **/** to jump to it. It matches roadmap titles and descriptions.
 - **Today.** If any of your nodes have Pulses, a **Today** section collects every daily Pulse from *all* roadmaps in one list, so you can tick them in one place. Each row links to its node.
 - **Each card** shows the title, a short description, how many tasks and nodes it has, and a progress bar. Cards with progress get a soft glow. The **...** menu on a card has **Open, Edit, Duplicate, Export as JSON** and **Delete roadmap**.
 - **New roadmap** creates one (shortcut **N**). The dashed *New roadmap* card does the same.
@@ -239,7 +238,7 @@ The node page is where you work day to day.
 
 ### 4.6 Descriptions, labels, colours and images
 
-Roadmaps, nodes and tasks can each have a **description**, **labels** and an **image**. Roadmaps can also have a **colour**.
+Nodes and tasks can each have a **description**, **colour labels** and an **image**. A roadmap itself has a title, a description and a **colour** (no image or labels of its own).
 
 **Colour.** In the roadmap's dialog (**New roadmap** or **Edit**) pick a swatch. The first swatch is the *site colour*, then come some presets, and the **+** swatch opens a custom colour. The roadmap's card, its Today items and every screen inside it use that colour, with the same lighter and darker shading as the accent. The home page and the rest of the site keep the shared accent.
 
@@ -249,27 +248,26 @@ Roadmaps, nodes and tasks can each have a **description**, **labels** and an **i
 **bold**   - bullet list   [link title](https://example.com)
 ```
 
-**Labels** are small tags such as *Reading*, *Week 1* or *Hard*.
+**Labels** are colours, not words: red, orange, yellow, green, teal, blue, purple and pink.
 
-- Type a label and press **Enter** or **comma** to add it. Press **Backspace** on an empty box to remove the last one.
-- Up to **8 labels** each, up to **24 characters** each. Duplicates are ignored regardless of capital letters.
-- A label is tinted with one of four shades of the colour around it, and the same label always gets the same shade.
-- **Click a label to filter**: on the home screen it filters roadmaps, on a node page it filters the checklist.
+- In a node's or task's dialog click a colour to switch it on or off. Each colour can be used once per item.
+- They show as small coloured dots on the node, the task and its page.
+- **Click a dot to filter**: on a node page it filters the checklist to the tasks with that colour.
+- Saves and files from older versions that had text labels are converted automatically: the same word always becomes the same colour.
 
 **Images** are **links only**. Paste the web address of an image (it must start with `http://` or `https://`) and a live preview appears.
 
-- A roadmap's image becomes the **cover** of its card.
 - A node's image is a thumbnail on the map and a banner on its page.
 - A task's image is a thumbnail, and shows full-size when you open the task.
 - If a link is broken the picture is simply hidden. Nothing else breaks.
-- You can't upload files from your computer. Host the image somewhere and paste the link.
+- On the website you can't upload files: host the image somewhere and paste the link. The Windows desktop app adds a **Choose from this computer…** button that copies a picture in.
 
 ### 4.7 Backing up, importing and sharing roadmaps
 
 - **Backup** (home screen) downloads *all* your roadmaps as one file.
 - **Export as JSON** (card menu or map menu) downloads just *one* roadmap, which is handy for sharing.
 - **Import** reads either kind of file. You get an **Undo** after importing.
-- Exported files include your images and labels. Files **without** them still import fine, and files from the desktop Roadmaps app work too.
+- Exported files include your image links and labels (pictures chosen from a computer in the desktop app are not inside the file). Files **without** them still import fine, and files from the desktop Roadmaps app work too.
 
 ---
 
