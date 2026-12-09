@@ -102,55 +102,61 @@
     return t.content.firstChild;
   }
 
-  /** An <img> from a saved link. If the link is dead the image just hides itself. */
+  /** The desktop app (if that is what this runs in) hands pictures from this computer to its pages; a browser has no such thing. */
+  const desk = () => {
+    try {
+      return (window.top && window.top.waypointDesktop) || null;
+    } catch (e) {
+      return null;
+    }
+  };
+  /** The address to show a saved image from: a web link as it is, a picture from this computer through the app's own folder. */
+  const imgSrc = (u) => (RM.isLocalImage(u) ? (desk() ? new URL('/_user/images/' + u.slice(6), location.href).href : '') : u);
+
+  /** An <img> from a saved link. If the link is dead (or the picture only exists on another device) the image just hides itself. */
   function pic(url, cls) {
-    const img = h('img', { class: cls, src: url, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+    const src = imgSrc(url);
+    const img = h('img', { class: cls, src: src || null, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+    if (!src) img.hidden = true;
     img.addEventListener('error', () => (img.hidden = true));
     return img;
   }
 
-  /** Small tinted tags. With onPick they are buttons (used for filtering). */
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+
+  /** Colour dots (no words). With onPick they are buttons (used for filtering). */
   function labelChips(labels, { max = Infinity, active = null, onPick = null } = {}) {
     if (!labels || !labels.length) return null;
     const wrap = h('span', { class: 'labs' });
     for (const l of labels.slice(0, max)) {
       const on = active && active.toLowerCase() === l.toLowerCase();
       wrap.append(
-        h(
-          onPick ? 'button' : 'span',
-          {
-            class: `lab${on ? ' on' : ''}`,
-            'data-s': RM.labelShade(l),
-            type: onPick ? 'button' : null,
-            title: onPick ? `Show only "${l}"` : l,
-            onclick: onPick ? (e) => (e.stopPropagation(), onPick(l)) : null,
-          },
-          l
-        )
+        h(onPick ? 'button' : 'span', {
+          class: `lab dot${on ? ' on' : ''}`,
+          'data-c': l,
+          type: onPick ? 'button' : null,
+          title: onPick ? `Show only ${l}` : cap(l),
+          'aria-label': cap(l),
+          onclick: onPick ? (e) => (e.stopPropagation(), onPick(l)) : null,
+        })
       );
     }
-    if (labels.length > max) wrap.append(h('span', { class: 'lab more', title: labels.slice(max).join(', ') }, `+${labels.length - max}`));
+    if (labels.length > max) wrap.append(h('span', { class: 'lab more', title: `${labels.length - max} more colours` }, `+${labels.length - max}`));
     return wrap;
   }
 
-  /** Link input with a live preview. get() is the cleaned link; invalid() is true for non-empty junk. */
+  /** Link input with a live preview, plus (in the desktop app) a button to use a picture from this computer.
+      get() is the cleaned value; invalid() is true for non-empty junk. */
   function imageField(value, onInput) {
-    const input = h('input', { class: 'input', type: 'text', inputmode: 'url', autocomplete: 'off', placeholder: 'https://… link to an image', value: value || '', 'aria-label': 'Image link' });
+    let local = RM.isLocalImage(value) ? value : '';
+    const input = h('input', { class: 'input', type: 'text', inputmode: 'url', autocomplete: 'off', placeholder: desk() ? 'https://… link to an image, or choose one from this computer' : 'https://… link to an image', value: local ? '' : value || '', 'aria-label': 'Image link' });
     const preview = h('div', { class: 'img-preview', hidden: true });
     const msg = h('div', { class: 'dim small img-msg' });
+    const localRow = h('div', { class: 'local-img', hidden: true });
     let timer;
-    const update = () => {
-      const raw = input.value.trim();
-      const url = RM.cleanImage(raw);
-      preview.replaceChildren();
-      preview.hidden = true;
-      msg.textContent = '';
-      if (!raw) return;
-      if (!url) {
-        msg.textContent = 'This needs to be a web link starting with http:// or https://';
-        return;
-      }
-      const img = h('img', { src: url, alt: 'Preview', referrerpolicy: 'no-referrer' });
+    const showPreview = (url) => {
+      const src = imgSrc(url);
+      const img = h('img', { src, alt: 'Preview', referrerpolicy: 'no-referrer' });
       img.addEventListener('load', () => (preview.hidden = false));
       img.addEventListener('error', () => {
         preview.hidden = true;
@@ -158,69 +164,90 @@
       });
       preview.append(img);
     };
+    const update = () => {
+      const raw = input.value.trim();
+      const url = local || RM.cleanImage(raw);
+      preview.replaceChildren();
+      preview.hidden = true;
+      msg.textContent = '';
+      localRow.hidden = !local;
+      input.hidden = !!local;
+      if (!local && !raw) return;
+      if (!url) {
+        msg.textContent = 'This needs to be a web link starting with http:// or https://';
+        return;
+      }
+      showPreview(url);
+    };
+    const setLocal = (v) => {
+      local = v;
+      if (v) input.value = '';
+      if (onInput) onInput(v || input.value);
+      update();
+    };
     input.addEventListener('input', () => {
       if (onInput) onInput(input.value);
       clearTimeout(timer);
       timer = setTimeout(update, 300);
     });
+    const D = desk();
+    const pick = D
+      ? h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn small',
+            onclick: async () => {
+              try {
+                const names = await D.pickImages(1);
+                if (names && names[0]) setLocal('local:' + names[0]);
+              } catch (e) {
+                msg.textContent = "Couldn't add that picture.";
+              }
+            },
+          },
+          'Choose from this computer…'
+        )
+      : null;
+    localRow.append(h('span', { class: 'dim small' }, 'Picture from this computer'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => setLocal('') }, 'Remove'));
     update();
     return {
       input,
-      rows: (label = 'Image link (optional)') => [...field(label, input), preview, msg],
-      get: () => RM.cleanImage(input.value),
-      invalid: () => !!input.value.trim() && !RM.cleanImage(input.value),
+      rows: (label = 'Image (optional)') => [...field(label, input), localRow, ...(pick ? [h('div', { class: 'img-actions' }, pick)] : []), preview, msg],
+      get: () => local || RM.cleanImage(input.value),
+      invalid: () => !local && !!input.value.trim() && !RM.cleanImage(input.value),
     };
   }
 
-  /** Tag input: type a label and press Enter or comma. get() also takes whatever is typed but not yet added. */
+  /** Colour labels: a row of eight colours to switch on and off. */
   function labelsField(value, pool, onChange) {
     let labels = RM.cleanLabels(value);
-    const box = h('div', { class: 'label-edit' });
-    const listId = `dl${Math.random().toString(36).slice(2, 8)}`;
-    const dl = h('datalist', { id: listId }, (pool || []).map((l) => h('option', { value: l })));
-    const input = h('input', { class: 'bare', list: listId, maxlength: RM.MAX_LABEL_LEN, autocomplete: 'off', 'aria-label': 'Add a label' });
+    const box = h('div', { class: 'label-edit', role: 'group', 'aria-label': 'Colour labels' });
     const draw = () => {
       box.replaceChildren(
-        ...labels.map((l) =>
-          h(
-            'span',
-            { class: 'lab', 'data-s': RM.labelShade(l) },
-            l,
-            h('button', { type: 'button', class: 'x', title: `Remove "${l}"`, 'aria-label': `Remove ${l}`, onclick: () => ((labels = labels.filter((x) => x !== l)), draw(), input.focus(), onChange && onChange(labels.slice())) }, '×')
-          )
-        ),
-        input,
-        dl
+        ...RM.LABEL_COLORS.map((c) => {
+          const on = labels.includes(c);
+          return h('button', {
+            type: 'button',
+            class: `lab dot pick${on ? ' on' : ''}`,
+            'data-c': c,
+            'aria-pressed': String(on),
+            title: on ? `Remove ${c}` : `Add ${c}`,
+            'aria-label': cap(c),
+            onclick: () => {
+              labels = on ? labels.filter((x) => x !== c) : RM.cleanLabels([...labels, c]);
+              draw();
+              if (onChange) onChange(labels.slice());
+            },
+          });
+        })
       );
-      input.placeholder = labels.length ? '' : 'Add a label, then press Enter';
     };
-    const commit = (refocus) => {
-      const v = input.value;
-      input.value = '';
-      if (v.trim()) {
-        labels = RM.cleanLabels([...labels, ...v.split(',')]);
-        if (onChange) onChange(labels.slice());
-      }
-      draw();
-      if (refocus) input.focus();
-    };
-    input.addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ',') && input.value.trim()) {
-        e.preventDefault();
-        commit(true);
-      } else if (e.key === 'Backspace' && !input.value && labels.length) {
-        labels.pop();
-        draw();
-        input.focus();
-        if (onChange) onChange(labels.slice());
-      }
-    });
-    input.addEventListener('change', () => commit(false));
     draw();
     return {
       el: box,
       rows: (label = 'Labels (optional)') => [h('label', null, label), box],
-      get: () => (commit(false), labels.slice()),
+      get: () => labels.slice(),
     };
   }
 
@@ -521,8 +548,6 @@
     const title = h('input', { class: 'input', value: rm ? rm.title : '', placeholder: 'e.g. Machine Learning', maxlength: 120, autofocus: true });
     const desc = h('textarea', { class: 'input', rows: 3, placeholder: 'What is this roadmap about? (optional)' });
     desc.value = rm ? rm.description : '';
-    const img = imageField(rm ? rm.image : '');
-    const labs = labelsField(rm ? rm.labels : [], poolOf(state.roadmaps));
     const d = openDialog({
       title: rm ? 'Edit roadmap' : 'New roadmap',
       ok: rm ? 'Save' : 'Create',
@@ -534,8 +559,6 @@
           color = c;
           for (const [k, v] of Object.entries(tint(c))) d.style.setProperty(k, v);
         }),
-        img.rows(),
-        labs.rows(),
       ],
       onOk: () => {
         const t = title.value.trim();
@@ -544,26 +567,17 @@
           title.focus();
           return false;
         }
-        if (img.invalid()) {
-          toast('Fix the image link or clear it', { error: true });
-          img.input.focus();
-          return false;
-        }
         if (rm) {
           change(
             () => {
               rm.title = t;
               rm.description = desc.value.trim();
               rm.color = color;
-              rm.image = img.get();
-              rm.labels = labs.get();
             },
             { rm }
           );
         } else {
           const n = RM.newRoadmap(state, t, desc.value.trim(), color);
-          n.image = img.get();
-          n.labels = labs.get();
           state.roadmaps.unshift(n);
           Sound.play('add');
           persist();
@@ -832,13 +846,7 @@
     }
 
     const total = RM.sumProgress(list.map((r) => RM.roadmapProgress(r, today)));
-    const homeLabels = (() => {
-      const m = new Map();
-      for (const r of list) for (const l of r.labels) m.set(l.toLowerCase(), m.get(l.toLowerCase()) || l);
-      const out = [...m.values()].sort((a, b) => a.localeCompare(b));
-      if (ui.homeLabel && !out.some((l) => l.toLowerCase() === ui.homeLabel.toLowerCase())) ui.homeLabel = null;
-      return out;
-    })();
+    const homeLabels = []; // labels belong to nodes and tasks, not to roadmaps
     const grid = h('div', { class: 'grid' });
     const fill = () => {
       const q = ui.search.trim().toLowerCase();
@@ -943,14 +951,6 @@
         'div',
         { class: 'body' },
         h('h3', null, rm.title),
-        labelChips(rm.labels, {
-          max: 4,
-          active: ui.homeLabel,
-          onPick: (l) => {
-            ui.homeLabel = ui.homeLabel && ui.homeLabel.toLowerCase() === l.toLowerCase() ? null : l;
-            render();
-          },
-        }),
         rm.description ? h('p', null, rm.description) : null,
         h(
           'div',
