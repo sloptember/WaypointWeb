@@ -85,10 +85,25 @@ dialog { width: min(520px, calc(100vw - 32px)); background: var(--panel); border
   font: inherit; font-size: 11.5px; line-height: 1; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
-.lab[data-s='0'] { --lc: var(--lo); }
-.lab[data-s='1'] { --lc: var(--md); }
-.lab[data-s='2'] { --lc: var(--hi); }
-.lab[data-s='3'] { --lc: #a4a8b3; }
+/* the eight label colours (js/core.js RM.LABEL_COLORS); a label is just its colour */
+.lab[data-c='red'] { --lc: #e5534b; }
+.lab[data-c='orange'] { --lc: #f0883e; }
+.lab[data-c='yellow'] { --lc: #e3b341; }
+.lab[data-c='green'] { --lc: #57ab5a; }
+.lab[data-c='teal'] { --lc: #2fb5b0; }
+.lab[data-c='blue'] { --lc: #539bf5; }
+.lab[data-c='purple'] { --lc: #986ee2; }
+.lab[data-c='pink'] { --lc: #e275ad; }
+.lab.dot { width: 14px; height: 14px; padding: 0; border-radius: 50%; background: var(--lc); border: 2px solid transparent; flex: none; }
+button.lab.dot:hover { background: var(--lc); filter: brightness(1.15); }
+.lab.dot.on { background: var(--lc); border-color: var(--text); box-shadow: 0 0 0 1px var(--lc); }
+.label-edit { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 2px; }
+.label-edit .lab.dot { width: 24px; height: 24px; opacity: .35; cursor: pointer; }
+.label-edit .lab.dot.on { opacity: 1; }
+.label-edit .lab.dot:hover { opacity: .8; }
+.local-img { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.local-img[hidden], .img-actions[hidden] { display: none; }
+.img-actions { margin: 6px 0 2px; }
 .lab.more { --lc: var(--dim); }
 button.lab { cursor: pointer; }
 button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
@@ -97,14 +112,6 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 .lab .x:hover { opacity: 1; }
 .label-filter { margin: 10px 0 0; }
 .node-labels { margin-top: 10px; }
-
-.label-edit {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
-  min-height: 36px; padding: 5px 8px;
-  border: 1px solid var(--border); border-radius: 9px; background: var(--field);
-}
-.label-edit:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.label-edit .bare { flex: 1; min-width: 120px; border: 0; background: none; outline: none; padding: 2px 0; }
 
 /* ------------------------------------------------------------- images */
 
@@ -132,8 +139,6 @@ button.lab:hover { background: color-mix(in srgb, var(--lc) 24%, transparent); }
 .task-edit .img-preview { margin-top: 0; }
 .task-edit > label { margin: 4px 0 -4px; color: var(--dim); font-size: 13px; }
 
-/* legibility: the darkest accent shade is mixed toward white when used as text */
-.lab[data-s='2'] { --lc: color-mix(in srgb, var(--hi) 55%, #fff); }
 .label-filter { margin: 12px 0 14px; }
 
 /* =====================================================================
