@@ -2,7 +2,8 @@
 /* Tab switching. A section's frame is loaded the first time it is shown and then kept alive, so
    switching back is instant and nothing is lost. The chosen tab lives in the URL hash. */
 (function () {
-  const TABS = ['habits', 'roadmaps'];
+  // the sections are whatever tab buttons the page has (the desktop app adds one more), so nothing here names them
+  const TABS = [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.dataset.tab);
   // in the Windows app the pages are served from app://, and the data lives on the computer, not in a browser
   const hint = document.querySelector('.hint');
   if (hint && location.protocol === 'app:') hint.textContent = 'Saved on this computer · back up from each section';
@@ -26,7 +27,7 @@
       const w = tabs[id].frame.contentWindow;
       if (w) requestAnimationFrame(() => w.dispatchEvent(new Event('resize')));
     }
-    document.title = (id === 'roadmaps' ? 'Roadmaps' : 'Habits') + ' · Waypoint';
+    document.title = tabs[id].btn.textContent.trim() + ' · Waypoint';
   }
 
   const fromHash = () => location.hash.replace('#', '');
