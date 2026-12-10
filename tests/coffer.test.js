@@ -52,32 +52,69 @@ h.open = 0;
 ok(L.yearTotals(h, 2026).out === 475000 && L.yearTotals(h, 2025).in === 0, 'year totals');
 
 // --- recurring
-const r1 = L.addRecurring(h, { k: 'out', a: 4500000 / 10, n: 'Rent', c: 'Rent', day: 5, from: '2026-09', to: null });
-ok(throws(() => L.addRecurring(h, { k: 'out', a: 100, day: 32, from: '2026-01' })) && throws(() => L.addRecurring(h, { k: 'out', a: 100, day: 1, from: '2026-05', to: '2026-04' })) && throws(() => L.addRecurring(h, { k: 'out', a: 0, day: 1, from: '2026-01' })), 'bad recurring items are refused');
+const R = (o) => Object.assign({ k: 'out', a: 100, n: '', c: '', unit: 'month', every: 1, to: null }, o);
+const r1 = L.addRecurring(h, R({ a: 450000, n: 'Rent', c: 'Rent', from: '2026-09-05' }));
+ok(r1.unit === 'month' && r1.every === 1 && r1.day === 5, 'a recurring item keeps how often, from when, and its day');
+ok(throws(() => L.addRecurring(h, R({ from: '2026-01-01', unit: 'day' }))) && throws(() => L.addRecurring(h, R({ from: '2026-01-01', every: 0 }))) && throws(() => L.addRecurring(h, R({ from: '2026-01-01', every: 100 }))) && throws(() => L.addRecurring(h, R({ from: '2026-01-01', every: 1.5 }))), 'a bad unit or repeat count is refused');
+ok(throws(() => L.addRecurring(h, R({ from: '2026-02-30' }))) && throws(() => L.addRecurring(h, R({ from: '2026-05-01', to: '2026-04-30' }))) && throws(() => L.addRecurring(h, R({ from: '2026-01-01', a: 0 }))), 'a bad date, end before start or zero amount is refused');
+ok(h.rec.length === 1, 'refused items leave no trace');
 let n = L.materialize(h, '2026-12-10');
 ok(n === 4, 'rent from September to December gives four real entries');
 ok(L.materialize(h, '2026-12-10') === 0, 'running it again adds nothing');
 const rent = h.entries.filter((e) => e.r === r1.id);
-ok(rent.length === 4 && rent.map((e) => e.d).join() === '2026-09-05,2026-10-05,2026-11-05,2026-12-05' && rent.every((e) => e.a === 450000 && e.k === 'out' && e.c === 'Rent'), 'dated on the 5th of each month');
+ok(rent.length === 4 && rent.map((e) => e.d).join() === '2026-09-05,2026-10-05,2026-11-05,2026-12-05' && rent.every((e) => e.a === 450000 && e.k === 'out' && e.c === 'Rent' && e.m === e.d), 'dated on the 5th of each month');
 ok(L.monthTotals(h, '2026-10').out === 450000, 'they count in the totals');
 ok(L.materialize(h, '2026-12-31') === 0 && L.materialize(h, '2027-01-04') === 0, 'nothing is made before its day has come');
 ok(L.materialize(h, '2027-01-05') === 1 && h.entries.filter((e) => e.r === r1.id).length === 5, 'on the day it is due, the next entry appears');
 L.removeEntry(h, rent[1].id);                      // delete October
-ok(L.materialize(h, '2027-01-05') === 0 && !h.entries.some((e) => e.d === '2026-10-05'), 'a deleted month is skipped, not made again');
-ok(r1.skip.join() === '2026-10', 'the skipped month is remembered');
+ok(L.materialize(h, '2027-01-05') === 0 && !h.entries.some((e) => e.d === '2026-10-05'), 'a deleted occurrence is skipped, not made again');
+ok(r1.skip.join() === '2026-10-05', 'the skipped date is remembered');
 const nov = h.entries.find((e) => e.d === '2026-11-05');
 L.updateEntry(h, nov.id, { d: '2026-11-08', k: 'out', a: 460000, n: 'Rent (late fee)', c: 'Rent' });
 ok(L.materialize(h, '2027-01-05') === 0, 'editing a made entry (even its date) does not make a duplicate');
-L.updateRecurring(h, r1.id, { k: 'out', a: 500000, n: 'Rent', c: 'Rent', day: 5, from: '2026-09', to: null });
-ok(h.entries.filter((e) => e.r === r1.id && e.a === 450000).length === 3 && L.materialize(h, '2027-02-05') === 1 && h.entries[h.entries.length - 1].a === 500000, 'a new amount applies to months not made yet, earlier ones stay');
-const r2 = L.addRecurring(h, { k: 'in', a: 100000, n: 'Tuition', c: 'Business', day: 31, from: '2026-01', to: '2026-03' });
+L.updateRecurring(h, r1.id, R({ a: 500000, n: 'Rent', c: 'Rent', from: '2026-09-05' }));
+ok(h.entries.filter((e) => e.r === r1.id && e.a === 450000).length === 3 && L.materialize(h, '2027-02-05') === 1 && h.entries[h.entries.length - 1].a === 500000, 'a new amount applies to dates not made yet, earlier ones stay');
+const r2 = L.addRecurring(h, R({ k: 'in', a: 100000, n: 'Tuition', c: 'Business', from: '2026-01-31', to: '2026-03-31' }));
 L.materialize(h, '2027-06-01');
 const tu = h.entries.filter((e) => e.r === r2.id);
-ok(tu.length === 3 && tu.map((e) => e.d).join() === '2026-01-31,2026-02-28,2026-03-31', 'a recurring item stops at its end month, day 31 lands on the last day');
-ok(L.nextDue(r1, '2027-02-20') === '2027-03-05' && L.nextDue(r2, '2027-06-01') === null && L.nextDue({ day: 31, from: '2027-01', to: null, skip: [] }, '2027-02-10') === '2027-02-28', 'next due date');
+ok(tu.length === 3 && tu.map((e) => e.d).join() === '2026-01-31,2026-02-28,2026-03-31', 'a recurring item stops at its end date, day 31 lands on the last day of shorter months');
+
+// weekly, every N weeks
+const w = L.addSheet(L.empty(), 'W', 'PKR', 0);
+const wk = L.addRecurring(w, R({ a: 5000, n: 'Weekly shop', unit: 'week', from: '2026-11-06' }));       // a Friday
+ok(L.occurrences(wk, '2026-12-10').join() === '2026-11-06,2026-11-13,2026-11-20,2026-11-27,2026-12-04', 'weekly: every seven days from the start');
+ok(L.materialize(w, '2026-12-10') === 5 && L.materialize(w, '2026-12-10') === 0, 'weekly entries are made once');
+const wk2 = L.addRecurring(w, R({ a: 100, unit: 'week', every: 2, from: '2026-12-01' }));
+ok(L.occurrences(wk2, '2027-01-31').join() === '2026-12-01,2026-12-15,2026-12-29,2027-01-12,2027-01-26', 'every 2 weeks, across the new year');
+ok(L.addDays('2026-12-30', 3) === '2027-01-02' && L.addDays('2024-02-28', 1) === '2024-02-29' && L.addDays('2026-03-01', -1) === '2026-02-28', 'adding days');
+ok(L.describe(wk) === 'Every week on Friday' && L.describe(wk2) === 'Every 2 weeks on Tuesday', 'weekly items are described by weekday');
+ok(L.nextDue(wk, '2026-12-10') === '2026-12-11' && L.nextDue(wk, '2026-12-11') === '2026-12-11', 'next due: today counts');
+
+// every N months, yearly, every 5 and 10 years
+const y = L.addSheet(L.empty(), 'Y', 'PKR', 0);
+const q = L.addRecurring(y, R({ a: 100, unit: 'month', every: 3, from: '2026-01-15' }));
+ok(L.occurrences(q, '2026-12-31').join() === '2026-01-15,2026-04-15,2026-07-15,2026-10-15' && L.describe(q) === 'Every 3 months on the 15th', 'every 3 months');
+const yr = L.addRecurring(y, R({ a: 100, unit: 'year', from: '2024-03-10' }));
+ok(L.occurrences(yr, '2026-12-31').join() === '2024-03-10,2025-03-10,2026-03-10' && L.describe(yr) === 'Every year on 10 Mar', 'yearly');
+const leap = L.addRecurring(y, R({ a: 100, unit: 'year', every: 2, from: '2024-02-29' }));
+ok(L.occurrences(leap, '2030-12-31').join() === '2024-02-29,2026-02-28,2028-02-29,2030-02-28' && L.describe(leap) === 'Every 2 years on 29 Feb', 'every 2 years from 29 February lands on the 28th in other years');
+const five = L.addRecurring(y, R({ a: 100, unit: 'year', every: 5, from: '2016-06-01' }));
+ok(L.occurrences(five, '2026-12-31').join() === '2016-06-01,2021-06-01,2026-06-01' && L.describe(five) === 'Every 5 years on 1 Jun', 'every 5 years');
+const ten = L.addRecurring(y, R({ a: 100, unit: 'year', every: 10, from: '2006-12-31' }));
+ok(L.occurrences(ten, '2026-12-31').join() === '2006-12-31,2016-12-31,2026-12-31' && L.nextDue(ten, '2026-12-31') === '2026-12-31' && L.nextDue(ten, '2027-01-01') === '2036-12-31', 'every 10 years, and when it is next due');
+ok(L.pending(y, { id: 0, unit: 'week', every: 1, from: '2026-11-01', to: null, day: 1, skip: [] }, '2026-11-30') === 5, 'the form can tell how many entries saving would add');
+ok(L.pending(w, wk, '2026-12-10') === 0 && L.pending(w, Object.assign({}, wk, { from: '2026-10-30' }), '2026-12-10') === 1, 'and does not count what is already made');
+ok(L.nextDue({ unit: 'year', every: 1, from: '2020-01-01', to: '2022-01-01', day: 1, skip: [] }, '2026-01-01') === null, 'an item that has ended has no next date');
+ok(L.nextDue(r1, '2027-02-20') === '2027-03-05' && L.nextDue(r2, '2027-06-01') === null, 'next due date for a monthly item');
 L.removeRecurring(h, r1.id);
 ok(h.rec.length === 1 && h.entries.filter((e) => e.r === r1.id).length === 0 && h.entries.filter((e) => e.n.startsWith('Rent')).length > 0, 'stopping a recurring item keeps what it already made, as ordinary entries');
 ok(L.materialize(h, '2028-01-01') === 0, 'once stopped, rent is not made any more (the tuition item had ended already)');
+
+// saved by the first version of Coffer (monthly, month names)
+const old = L.load(JSON.stringify({ v: 1, cur: 1, nextSheet: 2, sheets: [{ id: 1, name: 'Old', cur: 'PKR', open: 0, nextId: 5, entries: [{ id: 2, d: '2026-10-31', k: 'out', a: 700, n: 'Gym', c: '', r: 1, m: '2026-10' }], rec: [{ id: 1, k: 'out', a: 700, n: 'Gym', c: '', day: 31, from: '2026-09', to: null, skip: ['2026-11'] }] }] }));
+const og = old.sheets[0].rec[0];
+ok(og.unit === 'month' && og.every === 1 && og.from === '2026-09-30' && og.day === 31 && og.skip.join() === '2026-11-30' && old.sheets[0].entries[0].m === '2026-10-31', 'old monthly items load as "every 1 month" with dates');
+ok(L.materialize(old.sheets[0], '2026-12-31') === 2 && old.sheets[0].entries.map((e) => e.d).sort().join() === '2026-09-30,2026-10-31,2026-12-31', 'and carry on without duplicates, still skipping the month that was deleted');
 
 // --- comparisons
 const c = L.addSheet(L.empty(), 'Compare', 'PKR', 0);
@@ -101,7 +138,7 @@ ok(L.categories(c, 'out')[0] === 'Food' && L.categories(c, 'out').includes('Rent
 
 // --- saving and loading back
 const data = L.empty(); L.addSheet(data, 'A', 'USD', 500); L.addEntry(data.sheets[0], { d: '2026-05-05', k: 'in', a: 1000, n: 'x', c: 'y' });
-L.addRecurring(data.sheets[0], { k: 'out', a: 10, n: 'r', c: '', day: 1, from: '2026-01' }); L.materialize(data.sheets[0], '2026-03-01');
+L.addRecurring(data.sheets[0], { k: 'out', a: 10, n: 'r', c: '', unit: 'month', every: 1, from: '2026-01-01', to: null }); L.materialize(data.sheets[0], '2026-03-01');
 const back = L.load(L.serialize(data));
 ok(back.sheets[0].entries.length === 4 && back.sheets[0].rec.length === 1 && back.sheets[0].open === 500 && back.sheets[0].cur === 'USD' && JSON.stringify(L.load(L.serialize(back))) === JSON.stringify(back), 'saved data reads back whole, and reading it again changes nothing');
 const bad = L.load(JSON.stringify({ sheets: [{ id: 1, name: 'T', cur: 'PKR', entries: [{ id: 1, d: 'x', k: 'in', a: 5 }, { id: 2, d: '2026-01-01', k: 'in', a: -5 }, { id: 3, d: '2026-01-01', k: 'in', a: 5, n: 'ok' }, { id: 3, d: '2026-01-02', k: 'in', a: 6 }, { id: 9, d: '2026-01-02', k: 'out', a: 7, r: 4, m: '2026-01' }] }] }));
