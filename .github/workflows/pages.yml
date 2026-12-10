@@ -41,7 +41,7 @@ jobs:
       - name: Keep only what the site needs
         run: |
           mkdir _site
-          cp -r index.html css js shared habits roadmaps reference coffer _site/
+          cp -r index.html css js shared habits roadmaps reference coffer folio _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
