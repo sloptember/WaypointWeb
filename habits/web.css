@@ -1,8 +1,12 @@
 /* Web-only adjustments. Everything else is the desktop stylesheet, unchanged.
    The page has no window frame, so the drag strip and its top padding go; the shell above provides the header. */
 .drag{display:none}
-.wrap{padding-top:22px}
-@media(max-width:980px){.wrap{padding-top:22px}}
+.wrap{padding-top:18px;height:calc(100vh - 56px);min-height:544px}
+/* the name of the page, the same bar as Roadmaps */
+.appbar{display:flex;align-items:center;gap:10px;padding:10px 18px;min-height:56px;border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.brand .mark{width:20px;height:20px;color:var(--acc)}
+@media(max-width:980px){.wrap{padding-top:18px;height:auto}}
 
 /* Phone: one column, comfortable tap targets, no keyboard hints */
 @media(max-width:640px){
