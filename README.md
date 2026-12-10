@@ -33,15 +33,16 @@
 
 ## 1. What is this?
 
-Waypoint is three small apps inside one page. Switch between them with the tabs at the top.
+Waypoint is four small apps inside one page. Switch between them with the tabs at the top.
 
 | Tab | Use it for | In one sentence |
 |---|---|---|
 | **Habits** | Things you want to do every day | Tick a habit each day, build streaks, earn points, level up and watch your charts grow. |
 | **Roadmaps** | Things you want to learn or finish | Lay out topics as a map, give each one a checklist and daily habits, and see progress fill in. |
 | **Atlas** | Pictures that inspire or explain a project | Collect pictures from the web on boards (like PureRef): note cards, titled frames and connecting lines. |
+| **Coffer** | Money in, money out and what is left | Keep sheets of entries, add things that repeat every month, and compare months and years with graphs. |
 
-Both apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
+All the apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
 
 **Good to know before you start**
 
@@ -56,6 +57,15 @@ Both apps use the same look: a black background, white text and **one accent col
 - Scroll (or pinch) to zoom, drag the background to pan, drag a picture to move it, drag the square corner handle to resize, double-click a picture for a caption.
 - **+ Note** adds a text card, **+ Frame** a titled box that carries what is inside when moved (8 colours for both). Select anything and drag its round handle onto another item to connect them with an arrow; double-click the line to label it.
 - Boards are saved in this browser, like everything else. **Backup** (right end of the toolbar) downloads every board as one `.json` file (`atlas-backup-<date>.json`); **Import** adds the boards from such a file next to the ones you have, and never replaces anything (a repeated name gets "(imported)"). A backup from the desktop app brings its boards in without the pictures that only exist as files on that computer.
+
+**Coffer in a few lines**
+
+- You can have as many sheets as you like (Home, Shop, Savings…). **New sheet** asks for a name, a currency label (PKR by default) and an optional opening balance. Sheets are never converted between currencies.
+- **+ Money in** and **+ Money out** open a small form: amount, date, what it was for, and an optional category. Click any row in the list to change or delete it.
+- The three cards show **Money in**, **Money out** and **Total money** (opening balance plus everything in minus everything out) for the month, the year or all time, with the change from the month or year before.
+- **Recurring** adds things that happen every month (rent, bills, a salary). Each one adds a real entry on its day, month after month, including past months since its start. Delete one month's entry and that month is skipped; stop a recurring item and what it already made stays.
+- Four graphs: **Trend** (12 months of in, out and net), **Compare** (this month against last month and the same month last year, or this year against the two before), **Year vs year** (a line per year, for in, out or net) and **Categories** (where the money went or came from).
+- **Backup** downloads every sheet as one `.json` file (`coffer-backup-<date>.json`); **Import** adds the sheets from such a file next to yours and never replaces any.
 
 ---
 
