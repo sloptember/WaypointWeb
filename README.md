@@ -39,7 +39,7 @@ Waypoint is three small apps inside one page. Switch between them with the tabs 
 |---|---|---|
 | **Habits** | Things you want to do every day | Tick a habit each day, build streaks, earn points, level up and watch your charts grow. |
 | **Roadmaps** | Things you want to learn or finish | Lay out topics as a map, give each one a checklist and daily habits, and see progress fill in. |
-| **Reference** | Pictures that inspire or explain a project | Collect pictures from the web on boards (like PureRef): note cards, titled frames and connecting lines. |
+| **Atlas** | Pictures that inspire or explain a project | Collect pictures from the web on boards (like PureRef): note cards, titled frames and connecting lines. |
 
 Both apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
 
@@ -49,13 +49,13 @@ Both apps use the same look: a black background, white text and **one accent col
 - Your data is saved **in this browser on this device**. That makes it private, but it also means you should make backups (see [section 6](#6-your-data-where-it-lives-and-how-to-keep-it-safe)).
 - It works best on a computer. The layout fits one screen with no page scrolling.
 
-**The Reference board in a few lines**
+**Atlas in a few lines**
 
 - You can have as many boards as you like. **New board** asks for a name; with none yet, the page says "No boards". **Rename** and **Delete board** do what they say.
 - **Add image link…** takes the web address of a picture (one per line). You can also paste a link with **Ctrl+V** or drag a picture in from another page. The picture itself is not copied: the board keeps the link, so a picture that is later removed from its website disappears from the board too. The desktop app instead copies pictures from your computer.
 - Scroll (or pinch) to zoom, drag the background to pan, drag a picture to move it, drag the square corner handle to resize, double-click a picture for a caption.
 - **+ Note** adds a text card, **+ Frame** a titled box that carries what is inside when moved (8 colours for both). Select anything and drag its round handle onto another item to connect them with an arrow; double-click the line to label it.
-- Boards are saved in this browser, like everything else. **Backup** (right end of the toolbar) downloads every board as one `.json` file; **Import** adds the boards from such a file next to the ones you have, and never replaces anything (a repeated name gets "(imported)"). A backup from the desktop app brings its boards in without the pictures that only exist as files on that computer.
+- Boards are saved in this browser, like everything else. **Backup** (right end of the toolbar) downloads every board as one `.json` file (`atlas-backup-<date>.json`); **Import** adds the boards from such a file next to the ones you have, and never replaces anything (a repeated name gets "(imported)"). A backup from the desktop app brings its boards in without the pictures that only exist as files on that computer.
 
 ---
 
