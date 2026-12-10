@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coffer</title>
+    <meta name="description" content="Money in, money out and what is left, with monthly recurring items and graphs. Runs in your browser; your data stays on your device." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1'/%3E%3Cpath d='M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="coffer.css" />
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <script src="../shared/store.js"></script>
+    <script src="../shared/accent.js"></script>
+    <script src="../shared/themes.js"></script>
+    <script src="../shared/theme.js"></script>
+    <script>window.Theme.apply();</script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Coffer</div>
+      <select id="sheets" aria-label="Sheet" title="Switch sheet"></select>
+      <button id="newSheet" type="button" title="Start another sheet">New sheet</button>
+      <button id="editSheet" type="button" title="Rename this sheet, change its currency or opening balance">Edit sheet</button>
+      <button id="deleteSheet" type="button" title="Delete this sheet and everything in it">Delete sheet</button>
+      <span class="sep"></span>
+      <button id="addIn" type="button" class="primary">+ Money in</button>
+      <button id="addOut" type="button" class="primary out">+ Money out</button>
+      <button id="recur" type="button" title="Things that come in or go out every month, like rent or a salary">Recurring</button>
+      <span class="grow"></span>
+      <span id="msg" class="dim" role="status"></span>
+      <button id="backup" type="button" title="Save every sheet as one file">Backup</button>
+      <button id="import" type="button" title="Add the sheets from a backup file (nothing you have is replaced)">Import</button>
+      <input id="file" type="file" accept=".json,application/json" hidden />
+    </header>
+    <main id="main">
+      <div id="noSheets" hidden>
+        <strong>No sheets</strong>
+        <span>Create a sheet to start tracking money in and money out.</span>
+        <button id="createFirst" type="button" class="primary">Create a sheet</button>
+      </div>
+      <div id="app" hidden>
+        <section class="top">
+          <div class="period">
+            <div class="seg" id="mode" role="group" aria-label="Period">
+              <button type="button" data-m="month">Month</button><button type="button" data-m="year">Year</button><button type="button" data-m="all">All time</button>
+            </div>
+            <span id="nav">
+              <button type="button" id="prev" class="ic" aria-label="Previous" title="Previous">‹</button>
+              <strong id="plabel" aria-live="polite"></strong>
+              <button type="button" id="next" class="ic" aria-label="Next" title="Next">›</button>
+              <button type="button" id="now" title="Back to this month or year">Today</button>
+            </span>
+          </div>
+          <div class="cards">
+            <div class="card in"><span class="lbl">Money in</span><b id="vIn"></b><span class="sub" id="sIn"></span></div>
+            <div class="card out"><span class="lbl">Money out</span><b id="vOut"></b><span class="sub" id="sOut"></span></div>
+            <div class="card tot"><span class="lbl">Total money</span><b id="vTot"></b><span class="sub" id="sTot"></span></div>
+          </div>
+        </section>
+        <div class="cols">
+          <section class="pane" id="entries" aria-label="Entries">
+            <div class="phead">
+              <div class="seg" id="kind" role="group" aria-label="Show"><button type="button" data-k="all">All</button><button type="button" data-k="in">In</button><button type="button" data-k="out">Out</button></div>
+              <input id="q" type="search" placeholder="Search what it was for…" aria-label="Search entries" autocomplete="off" />
+              <span id="count" class="dim"></span>
+            </div>
+            <div id="list" class="plist"></div>
+          </section>
+          <section class="pane" id="charts" aria-label="Graphs">
+            <div class="phead">
+              <div class="seg" id="ctabs" role="group" aria-label="Graph">
+                <button type="button" data-c="trend">Trend</button><button type="button" data-c="compare">Compare</button><button type="button" data-c="yoy">Year vs year</button><button type="button" data-c="cats">Categories</button>
+              </div>
+              <div class="seg" id="metric" role="group" aria-label="Measure"></div>
+            </div>
+            <div id="chartNote" class="dim"></div>
+            <div id="chart"></div>
+            <div id="legend" class="legend"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog id="dlg"></dialog>
+    <script src="ledger.js"></script>
+    <script src="coffer.js"></script>
+  </body>
+</html>
