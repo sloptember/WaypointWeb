@@ -95,7 +95,10 @@ dialog label { display: block; margin: 10px 0 5px; color: var(--mut); font-size:
 dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 dialog input[type='text'], dialog input[type='date'], dialog input[type='month'], dialog input[type='number'], dialog input:not([type]) { width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--line-hi, var(--line)); border-radius: 8px; padding: 6px 10px; }
 dialog p { margin: 0; color: var(--mut); }
-dialog .hint { font-size: 12px; margin-top: 6px; }
+dialog .hint { font-size: 12px; margin-top: 8px; }
+.rep { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 10px; }
+dialog select { width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--line-hi, var(--line)); border-radius: 8px; padding: 6px 10px; }
+dialog input[type='number'] { width: 100%; }
 dialog .err { color: var(--red, #ff8f84); min-height: 1.4em; margin-top: 10px; font-size: 13px; }
 dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 dialog .actions .left { margin-right: auto; }

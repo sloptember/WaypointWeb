@@ -9,9 +9,12 @@
      { v:1, cur:<sheet id|null>, nextSheet:n, sheets:[ Sheet ] }
      Sheet  { id, name, cur:'PKR', open:<opening balance>, nextId, entries:[ Entry ], rec:[ Recurring ] }
      Entry  { id, d, k:'in'|'out', a, n:<what for>, c:<category>, r:<recurring id or 0>, m:<month it was made for> }
-     Recurring { id, k, a, n, c, day:1-31, from:'YYYY-MM', to:'YYYY-MM'|null, skip:[ 'YYYY-MM' ] }
-   A recurring item adds a real entry on its day each month, from its first month up to today. Deleting one of those
-   entries puts its month in `skip` so it is not made again; editing one just edits it. */
+     Recurring { id, k, a, n, c, unit:'week'|'month'|'year', every:1-99, from:'YYYY-MM-DD', to:'YYYY-MM-DD'|null,
+                 day:1-31 (the day of the month it started on), skip:[ 'YYYY-MM-DD' ] }
+   A recurring item adds a real entry on each of its dates (every `every` weeks, months or years, counted from `from`)
+   up to today. `m` on an entry is the date it was made for. Deleting one of those entries puts that date in `skip` so
+   it is not made again; editing one just edits it. The first version of Coffer saved monthly items as
+   { day, from:'YYYY-MM', to:'YYYY-MM' }; those are read as "every 1 month" and moved to dates when loaded. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Ledger = factory();
@@ -64,15 +67,26 @@
     const id = int(e.id, 1, 1e9), a = int(e.a, 1, MAX);
     if (id === null || a === null) return null;
     const out = { id, d: e.d, k: KIND(e.k), a, n: clampStr(e.n, 200), c: clampStr(e.c, 30), r: 0, m: '' };
-    if (int(e.r, 1, 1e9) !== null && isMonth(e.m)) { out.r = e.r; out.m = e.m; }
+    if (int(e.r, 1, 1e9) !== null && (isDate(e.m) || isMonth(e.m))) { out.r = e.r; out.m = e.m; }
     return out;
   }
+  const UNITS = ['week', 'month', 'year'];
   function cleanRec(r) {
     if (!r || typeof r !== 'object') return null;
-    const id = int(r.id, 1, 1e9), a = int(r.a, 1, MAX), day = int(r.day, 1, 31);
-    if (id === null || a === null || day === null || !isMonth(r.from)) return null;
-    const skip = Array.isArray(r.skip) ? [...new Set(r.skip.filter(isMonth))].slice(0, 1200) : [];
-    return { id, k: KIND(r.k), a, n: clampStr(r.n, 200), c: clampStr(r.c, 30), day, from: r.from, to: isMonth(r.to) && r.to >= r.from ? r.to : null, skip };
+    const id = int(r.id, 1, 1e9), a = int(r.a, 1, MAX);
+    if (id === null || a === null) return null;
+    const base = { id, k: KIND(r.k), a, n: clampStr(r.n, 200), c: clampStr(r.c, 30) };
+    const list = (v, ok, conv) => (Array.isArray(v) ? [...new Set(v.filter(ok).map(conv))].slice(0, 6000) : []);
+    if (isDate(r.from)) {
+      const day = int(r.day, 1, 31) || +r.from.slice(8);
+      return Object.assign(base, { unit: UNITS.includes(r.unit) ? r.unit : 'month', every: int(r.every, 1, 99) || 1, from: r.from, to: isDate(r.to) && r.to >= r.from ? r.to : null, day, skip: list(r.skip, isDate, (d) => d) });
+    }
+    if (isMonth(r.from)) {                 // the first version: monthly, on `day`
+      const day = int(r.day, 1, 31);
+      if (day === null) return null;
+      return Object.assign(base, { unit: 'month', every: 1, from: dateIn(r.from, day), to: isMonth(r.to) && r.to >= r.from ? dateIn(r.to, 31) : null, day, skip: list(r.skip, isMonth, (m) => dateIn(m, day)) });
+    }
+    return null;
   }
   function cleanSheet(s) {
     if (!s || typeof s !== 'object') return null;
@@ -85,8 +99,12 @@
     const ids = entries.map((e) => e.id).concat(rec.map((r) => r.id));
     const nextId = Math.max(int(s.nextId, 1, 1e9) || 1, ids.length ? Math.max(...ids) + 1 : 1);
     const open = Number.isInteger(s.open) && Math.abs(s.open) <= MAX ? s.open : 0;
-    // a generated entry whose recurring item is gone is just an ordinary entry now
-    for (const e of entries) if (e.r && !rseen.has(e.r)) { e.r = 0; e.m = ''; }
+    // a generated entry whose recurring item is gone is just an ordinary entry now; an old one is dated by its day
+    const recById = new Map(rec.map((r) => [r.id, r]));
+    for (const e of entries) {
+      if (e.r && !recById.has(e.r)) { e.r = 0; e.m = ''; }
+      else if (e.r && isMonth(e.m)) e.m = dateIn(e.m, recById.get(e.r).day);
+    }
     return { id, name: clampStr(s.name, 60) || 'Sheet', cur: cleanCur(s.cur), open, nextId, entries, rec };
   }
   const empty = () => ({ v: 1, cur: null, nextSheet: 1, sheets: [] });
@@ -148,11 +166,12 @@
   function recFields(f) {
     const a = int(f.a, 1, MAX);
     if (a === null) throw new Error('Type an amount above zero.');
-    const day = int(f.day, 1, 31);
-    if (day === null) throw new Error('Pick a day of the month, 1 to 31.');
-    if (!isMonth(f.from)) throw new Error('Pick the month it starts.');
-    if (f.to && (!isMonth(f.to) || f.to < f.from)) throw new Error('The end month cannot be before the start month.');
-    return { k: KIND(f.k), a, n: clampStr(f.n, 200), c: clampStr(f.c, 30), day, from: f.from, to: f.to || null };
+    if (!UNITS.includes(f.unit)) throw new Error('Pick how often it repeats: weeks, months or years.');
+    const every = int(f.every, 1, 99);
+    if (every === null) throw new Error('Repeat every 1 to 99 weeks, months or years.');
+    if (!isDate(f.from)) throw new Error('Pick the date it starts.');
+    if (f.to && (!isDate(f.to) || f.to < f.from)) throw new Error('The end date cannot be before the start date.');
+    return { k: KIND(f.k), a, n: clampStr(f.n, 200), c: clampStr(f.c, 30), unit: f.unit, every, from: f.from, to: f.to || null, day: +f.from.slice(8) };
   }
   function addRecurring(sheet, f) {
     const r = Object.assign({ id: sheet.nextId++, skip: [] }, recFields(f));
@@ -172,35 +191,58 @@
     sheet.rec.splice(i, 1);
     for (const e of sheet.entries) if (e.r === id) { e.r = 0; e.m = ''; }
   }
-  /** Makes the entries that are due (every month from the start up to today). Safe to run again and again.
+  const addDays = (d, n) => { const [y, m, dd] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, dd + n)); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); };
+  /** The i-th date of a recurring item (0 is its start). A day that a month does not have (31st, 29 Feb) lands on the last day. */
+  function nth(r, i) {
+    if (r.unit === 'week') return addDays(r.from, 7 * r.every * i);
+    if (r.unit === 'year') return dateIn(String(+r.from.slice(0, 4) + r.every * i).padStart(4, '0') + '-' + r.from.slice(5, 7), r.day);
+    return dateIn(addMonths(r.from.slice(0, 7), r.every * i), r.day);
+  }
+  /** Every date of a recurring item up to `upTo` (or its end date, if that comes first). */
+  function occurrences(r, upTo) {
+    const last = r.to && r.to < upTo ? r.to : upTo, out = [];
+    for (let i = 0; i < 6000; i++) { const d = nth(r, i); if (d > last) break; out.push(d); }
+    return out;
+  }
+  /** Makes the entries that are due (every date from the start up to today). Safe to run again and again.
       Returns how many were added. */
   function materialize(sheet, today) {
     if (!isDate(today)) return 0;
-    const thisMonth = monthOf(today);
     const have = new Set(sheet.entries.filter((e) => e.r).map((e) => e.r + '|' + e.m));
     let added = 0;
     for (const r of sheet.rec) {
-      const last = r.to && r.to < thisMonth ? r.to : thisMonth;
-      const n = Math.min(monthsBetween(r.from, last), 1200);
-      for (let i = 0; i <= n; i++) {
-        const mk = addMonths(r.from, i), d = dateIn(mk, r.day);
-        if (d > today || r.skip.includes(mk) || have.has(r.id + '|' + mk)) continue;
-        sheet.entries.push({ id: sheet.nextId++, d, k: r.k, a: r.a, n: r.n, c: r.c, r: r.id, m: mk });
-        have.add(r.id + '|' + mk); added++;
+      for (const d of occurrences(r, today)) {
+        if (r.skip.includes(d) || have.has(r.id + '|' + d)) continue;
+        sheet.entries.push({ id: sheet.nextId++, d, k: r.k, a: r.a, n: r.n, c: r.c, r: r.id, m: d });
+        have.add(r.id + '|' + d); added++;
       }
     }
     return added;
   }
-  /** The day of the month it next comes round, as a date, or null when it has ended. */
+  /** How many entries saving this item would add right now (for the form to say so before it happens). */
+  function pending(sheet, r, today) {
+    const have = new Set(sheet.entries.filter((e) => e.r && e.r === r.id).map((e) => e.m));
+    const skip = r.skip || [];
+    return occurrences(r, today).filter((d) => !skip.includes(d) && !have.has(d)).length;
+  }
+  /** The next date it comes round (today counts), or null when it has ended. */
   function nextDue(r, today) {
-    const thisMonth = monthOf(today);
-    let mk = r.from > thisMonth ? r.from : thisMonth;
-    for (let i = 0; i < 3; i++, mk = addMonths(mk, 1)) {
-      if (r.to && mk > r.to) return null;
-      const d = dateIn(mk, r.day);
-      if (d >= today && !r.skip.includes(mk)) return d;
+    for (let i = 0; i < 6000; i++) {
+      const d = nth(r, i);
+      if (r.to && d > r.to) return null;
+      if (d >= today && !r.skip.includes(d)) return d;
     }
     return null;
+  }
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const ordinal = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+  /** "Every 2 weeks on Friday", "Every month on the 5th", "Every 5 years on 29 Feb". */
+  function describe(r) {
+    const n = r.every, pl = (w) => (n === 1 ? w : n + ' ' + w + 's');
+    if (r.unit === 'week') return `Every ${pl('week')} on ${WEEKDAYS[new Date(r.from + 'T00:00:00Z').getUTCDay()]}`;
+    if (r.unit === 'year') return `Every ${pl('year')} on ${r.day} ${MONTHS[+r.from.slice(5, 7) - 1]}`;
+    return `Every ${pl('month')} on the ${ordinal(r.day)}`;
   }
 
   // ------------------------------------------------------------------ totals and comparisons
@@ -283,6 +325,6 @@
   }
 
   return { MAX, isDate, isMonth, monthOf, addMonths, monthsBetween, dateIn, dim, parseAmount, cleanCur, money, short, empty, load, serialize,
-    addSheet, removeSheet, getSheet, addEntry, updateEntry, removeEntry, addRecurring, updateRecurring, removeRecurring, materialize, nextDue,
+    addSheet, removeSheet, getSheet, addEntry, updateEntry, removeEntry, addRecurring, updateRecurring, removeRecurring, materialize, pending, occurrences, describe, addDays, nextDue,
     range, monthTotals, yearTotals, balance, trend, yearMonths, byCategory, change, categories, DEFAULT_CATS, backupFile, readBackup, addSheets };
 });

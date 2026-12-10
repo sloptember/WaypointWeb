@@ -301,15 +301,16 @@
     });
   }
 
+  const fmtDate = (d) => `${+d.slice(8)} ${monthName(d.slice(0, 7))} ${d.slice(0, 4)}`;
   function recurringDialog() {
     const s = sheet();
     const list = () => {
       const t = today();
-      open(`<form method="dialog"><h2>Recurring</h2><p>Things that come in or go out every month. Each one adds a real entry on its day, every month from when it starts.</p>
+      open(`<form method="dialog"><h2>Recurring</h2><p>Bills, subscriptions, a salary… anything that comes round on a schedule. Each one adds a real entry on every date it falls on, from its start date.</p>
         <div class="rlist">${s.rec.length ? s.rec.map((r) => {
           const nd = L.nextDue(r, t);
-          return `<div class="ritem"><div><b>${esc(r.n || r.c || (r.k === 'in' ? 'Money in' : 'Money out'))}</b><small>${r.k === 'in' ? 'In' : 'Out'} · day ${r.day} · from ${monthName(r.from)} ${r.from.slice(0, 4)}${r.to ? ' to ' + monthName(r.to) + ' ' + r.to.slice(0, 4) : ''}${nd ? ' · next ' + +nd.slice(8) + ' ' + monthName(nd.slice(0, 7)) : ''}${r.c ? ' · ' + esc(r.c) : ''}</small></div><span class="amt ${r.k === 'in' ? 'up' : 'down'}">${r.k === 'in' ? '+' : '−'}${esc(L.money(r.a, s.cur))}</span><div class="acts"><button type="button" data-e="${r.id}">Edit</button><button type="button" data-x="${r.id}" class="danger">Stop</button></div></div>`;
-        }).join('') : '<div class="none-here"><strong>Nothing recurring yet</strong>Add rent, bills, subscriptions or a salary once and it appears every month.</div>'}</div>
+          return `<div class="ritem"><div><b>${esc(r.n || r.c || (r.k === 'in' ? 'Money in' : 'Money out'))}</b><small>${esc(L.describe(r))} · ${r.k === 'in' ? 'in' : 'out'} · from ${esc(fmtDate(r.from))}${r.to ? ' to ' + esc(fmtDate(r.to)) : ''}${nd ? ' · next ' + esc(fmtDate(nd)) : r.to ? ' · ended' : ''}${r.c ? ' · ' + esc(r.c) : ''}</small></div><span class="amt ${r.k === 'in' ? 'up' : 'down'}">${r.k === 'in' ? '+' : '−'}${esc(L.money(r.a, s.cur))}</span><div class="acts"><button type="button" data-e="${r.id}">Edit</button><button type="button" data-x="${r.id}" class="danger">Stop</button></div></div>`;
+        }).join('') : '<div class="none-here"><strong>Nothing recurring yet</strong>Add rent, bills, subscriptions or a salary once and it appears on every date it is due: weekly, monthly, yearly or every few years.</div>'}</div>
         <div class="actions"><button type="button" id="r-close">Close</button><button type="button" class="primary" id="r-add">Add recurring</button></div></form>`, (d) => {
         $('r-close').onclick = close; $('r-add').onclick = () => form(null);
         d.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => form(s.rec.find((r) => r.id === +b.dataset.e)); });
@@ -327,22 +328,38 @@
       open(`<form method="dialog" novalidate><h2>${r ? 'Edit recurring' : 'Add recurring'}</h2>
         ${kindSeg(k)}
         <div class="two"><div><label for="r-a">Amount (${esc(s.cur)})</label><input id="r-a" inputmode="decimal" autocomplete="off" value="${r ? centsText(r.a) : ''}" placeholder="0"></div>
-        <div><label for="r-day">Day of the month</label><input id="r-day" type="number" min="1" max="31" value="${r ? r.day : +today().slice(8)}"></div></div>
-        <label for="r-n">What is it for?</label><input id="r-n" type="text" maxlength="200" autocomplete="off" value="${r ? esc(r.n) : ''}" placeholder="e.g. Rent">
+        <div><label for="r-n">What is it for?</label><input id="r-n" type="text" maxlength="200" autocomplete="off" value="${r ? esc(r.n) : ''}" placeholder="e.g. Rent"></div></div>
         <label for="r-c">Category (optional)</label><input id="r-c" type="text" maxlength="30" list="cats" autocomplete="off" value="${r ? esc(r.c) : ''}">${catList(s)}
-        <div class="two"><div><label for="r-f">Starts</label><input id="r-f" type="month" value="${r ? r.from : L.monthOf(today())}"></div>
-        <div><label for="r-t">Ends (leave empty to keep going)</label><input id="r-t" type="month" value="${r && r.to ? r.to : ''}"></div></div>
-        <p class="hint">${r ? 'Changes apply to months that have not been added yet. Entries already made are not touched; edit those one by one.' : 'If it starts in a past month, entries for the months since then are added now. Day 31 means the last day of shorter months.'}</p>
+        <label for="r-e">Repeats every</label>
+        <div class="rep"><input id="r-e" type="number" min="1" max="99" step="1" value="${r ? r.every : 1}" aria-label="How many"><select id="r-u" aria-label="Weeks, months or years"></select></div>
+        <div class="two"><div><label for="r-f">Starts</label><input id="r-f" type="date" value="${r ? r.from : today()}"></div>
+        <div><label for="r-t">Ends (leave empty to keep going)</label><input id="r-t" type="date" value="${r && r.to ? r.to : ''}"></div></div>
+        <p class="hint" id="r-sum" aria-live="polite"></p>
         <div class="err" role="alert"></div>
         <div class="actions"><button type="button" id="r-back">Back</button><button class="primary">${r ? 'Save' : 'Add'}</button></div></form>`, (d) => {
         const kindNow = () => d.querySelector('input[name=k]:checked').value;
         d.querySelectorAll('input[name=k]').forEach((x) => x.addEventListener('change', () => catHint(s, null, kindNow()))); catHint(s, null, k);
+        const unitSel = $('r-u'), unitVal = () => unitSel.value || (r ? r.unit : 'month');
+        const fill = () => {                                     // "week" or "weeks", following the number typed
+          const n = Number($('r-e').value), one = n === 1, cur = unitSel.value || (r ? r.unit : 'month');
+          unitSel.innerHTML = [['week', 'week'], ['month', 'month'], ['year', 'year']].map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}${one ? '' : 's'}</option>`).join('');
+        };
+        const current = () => ({ id: r ? r.id : 0, unit: unitVal(), every: Number($('r-e').value), from: $('r-f').value, to: $('r-t').value || null, day: +($('r-f').value || '2000-01-01').slice(8), skip: r ? r.skip : [] });
+        const summary = () => {
+          const c = current(), el = $('r-sum');
+          if (!L.isDate(c.from) || !Number.isInteger(c.every) || c.every < 1 || c.every > 99 || (c.to && (!L.isDate(c.to) || c.to < c.from))) { el.textContent = 'Fill in how often it repeats and when it starts.'; return; }
+          const n = L.pending(s, c, today()), next = L.nextDue(c, today());
+          el.textContent = `${L.describe(c)}.` + (n ? ` Saving adds ${entries(n)} now (${n > 150 ? 'that is a lot: check the start date. ' : ''}everything from ${fmtDate(c.from)} up to today).` : ' Nothing is added now.') + (next ? ` Next: ${fmtDate(next)}.` : '') + (r ? ' Entries already made are not changed.' : '');
+        };
+        fill(); summary();
+        $('r-e').addEventListener('input', () => { fill(); summary(); });
+        ['r-u', 'r-f', 'r-t'].forEach((id) => $(id).addEventListener('input', summary));
         $('r-back').onclick = list;
         d.querySelector('form').onsubmit = (ev) => {
           ev.preventDefault();
           const a = L.parseAmount($('r-a').value);
           if (a === null) return fail('Type an amount above zero, like 45000.');
-          const f = { k: kindNow(), a, n: $('r-n').value, c: $('r-c').value, day: Number($('r-day').value), from: $('r-f').value, to: $('r-t').value || null };
+          const c = current(), f = { k: kindNow(), a, n: $('r-n').value, c: $('r-c').value, unit: c.unit, every: c.every, from: c.from, to: c.to };
           let made = 0;
           try { if (r) L.updateRecurring(s, r.id, f); else L.addRecurring(s, f); made = L.materialize(s, today()); } catch (er) { return fail(er.message); }
           if (!save()) return;
