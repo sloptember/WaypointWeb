@@ -33,14 +33,15 @@
 
 ## 1. What is this?
 
-Waypoint is four small apps inside one page. Switch between them with the tabs at the top.
+Waypoint is five small apps inside one page. Switch between them with the tabs at the top.
 
 | Tab | Use it for | In one sentence |
 |---|---|---|
 | **Habits** | Things you want to do every day | Tick a habit each day, build streaks, earn points, level up and watch your charts grow. |
 | **Roadmaps** | Things you want to learn or finish | Lay out topics as a map, give each one a checklist and daily habits, and see progress fill in. |
 | **Atlas** | Pictures that inspire or explain a project | Collect pictures from the web on boards (like PureRef): note cards, titled frames and connecting lines. |
-| **Coffer** | Money in, money out and what is left | Keep sheets of entries, add things that repeat every month, and compare months and years with graphs. |
+| **Coffer** | Money in, money out and what is left | Keep sheets of entries, add things that repeat (weekly, monthly, yearly…), and compare months and years with graphs. |
+| **Folio** | Scripts, scenes and storyboards | Write a script with Tab and Enter, plan it on a beat board, sketch a storyboard and share it all as a PDF. Starters for short films, YouTube videos, documentaries and more. |
 
 All the apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
 
@@ -63,9 +64,17 @@ All the apps use the same look: a black background, white text and **one accent 
 - You can have as many sheets as you like (Home, Shop, Savings…). **New sheet** asks for a name, a currency label (PKR by default) and an optional opening balance. Sheets are never converted between currencies.
 - **+ Money in** and **+ Money out** open a small form: amount, date, what it was for, and an optional category. Click any row in the list to change or delete it.
 - The three cards show **Money in**, **Money out** and **Total money** (opening balance plus everything in minus everything out) for the month, the year or all time, with the change from the month or year before.
-- **Recurring** adds things that happen every month (rent, bills, a salary). Each one adds a real entry on its day, month after month, including past months since its start. Delete one month's entry and that month is skipped; stop a recurring item and what it already made stays.
+- **Recurring** adds things that come round on a schedule (rent, bills, subscriptions, a salary). Pick *every* 1 to 99 **weeks**, **months** or **years**, so weekly, monthly, yearly, every 2, 5 or 10 years are all possible, plus a start date and an optional end date. Each one adds a real entry on every date it falls on, including past dates since its start (the form says how many before you save). Delete one entry and that date is skipped; stop a recurring item and what it already made stays. A 31st, or 29 February, lands on the last day of shorter months and years.
 - Four graphs: **Trend** (12 months of in, out and net), **Compare** (this month against last month and the same month last year, or this year against the two before), **Year vs year** (a line per year, for in, out or net) and **Categories** (where the money went or came from).
 - **Backup** downloads every sheet as one `.json` file (`coffer-backup-<date>.json`); **Import** adds the sheets from such a file next to yours and never replaces any.
+
+**Folio in a few lines**
+
+- **New** opens the guided starters: short film, feature film, TV episode, animated short, YouTube video, documentary, commercial / ad, music video, podcast / audio drama, game cutscene / trailer, or a blank script. Each one gives the right script format, a ready outline on the beat board, a few sample scenes to overwrite, characters, locations and short tips.
+- **Write** is a script page that formats as you type. Screenplays and audio dramas use scene headings, action, character, parenthetical, dialogue, transition (or sound) and notes; **Tab** changes the kind of a line, **Enter** starts the next one (a character is followed by dialogue, a scene heading by action), and typing `INT.` or `EXT.` at the start of an action line makes it a scene heading. Alt+1 to 7 pick a kind directly, Alt+Up/Down moves a line, Alt+Z undoes. YouTube, documentary, ad and music video starters use a **two-column** page (Visual | Audio) with sections and rows. The scene list on the left jumps around and moves or deletes whole scenes. Page numbers, page count and an estimated running time come from the same layout the PDF uses (about a page a minute).
+- **Beats** is a board of cards in columns (acts, sequences, anything): drag a card by its handle or use the arrows, colour it, tick it done. **Storyboard** has panels with a **sketch pad** (pen, eraser, colours, undo), a picture from your computer or a picture link, shot size, angle, movement, seconds, what happens, sound and notes; **Make panels from scenes** adds one panel per scene. **World** keeps characters and locations (and adds the ones your script uses). **Stats** shows pages, words, running time, who speaks most, where it happens, inside or outside and time of day. **Versions** saves copies of the script, shows what changed since a copy, and goes back to one (the script as it was is kept first).
+- **Export PDF** makes a **Script** (title page, page numbers, optional scene numbers and watermark; A4 or US Letter), a **Storyboard** (six panels to a landscape page), a **Beat board and outline** (beats, scenes with their page numbers, characters, locations) or a **Full package** of all three. The PDF is made on your device and never uploaded. **Fountain** saves a screenplay as plain text that other script programs open; **Import script** reads a Fountain or plain text file.
+- **Backup** downloads every project, with its versions and storyboard pictures, as one `.json` file (`Folio backup <date>.json`); **Import** adds the projects from such a file next to yours and never replaces any.
 
 ---
 
@@ -494,7 +503,22 @@ roadmaps/                   The Roadmaps app.
   js/core.js                The data: roadmaps, nodes, tasks, Pulse scoring, map layout, what an opened node shows, import and export.
   js/app.js                 Every screen: home, map, node page, dialogs, menus, sounds.
 
-tests/                      Automatic checks (habits, roadmaps, sound, storage, themes).
+coffer/                     The Coffer money app (ledger.js has the rules, coffer.js the screen).
+
+folio/                      The Folio script app.
+  index.html                Its page.
+  folio.css                 Its look.
+  script.js                 The script rules: kinds of line, Tab / Enter, paging, runtime, Fountain (no screen, so it is tested).
+  templates.js              The eleven guided starters.
+  model.js                  Projects, beats, panels, saved versions, backups and cleaning of anything loaded.
+  pdf.js                    A small PDF writer (Courier and Helvetica, lines, JPEG pictures, slanted watermark).
+  exportpdf.js              The script, storyboard, outline and full-package PDFs.
+  folio.js                  Saved data, the header, the starter chooser, export, backup and import.
+  write.js                  The script page and the scene list.
+  views.js                  Beats, Storyboard (with the sketch pad), World, Stats and Versions.
+  start.js                  Draws the page once everything has loaded.
+
+tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio).
 tools/serve.js              A tiny local web server for trying the site on your computer.
 .github/workflows/pages.yml Runs the tests, then publishes the site to GitHub Pages.
 package.json                Project info and the `npm start` / `npm test` commands.
