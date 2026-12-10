@@ -6,6 +6,7 @@
 (function () {
   const L = window.Ledger, $ = (id) => document.getElementById(id);
   const db = window.Store.app('coffer');
+  window.Theme.watch();   // follow the site theme and accent when they change in the header Themes panel
   const D = () => { try { return (window.top && window.top.waypointDesktop) || null; } catch (e) { return null; } };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = (n) => String(n).padStart(2, '0');
