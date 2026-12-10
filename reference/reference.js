@@ -1,5 +1,6 @@
 'use strict';
-/* Reference boards (desktop app only): free canvases for pictures from this computer, in the spirit of PureRef.
+/* Atlas (the third section; its folder, storage and link keep the older name "reference" so saved boards and links still work):
+   free canvases for pictures, in the spirit of PureRef.
    You can have many boards. On a board: pictures (with captions), note cards, titled frames that group things, and lines
    that connect any two of them. Pictures are copied into the app's own folder by the desktop bridge
    (window.top.waypointDesktop); the boards themselves (where everything sits, zoom and pan) are saved in this page's own
@@ -434,7 +435,7 @@
   async function backup() {
     if (none()) return;
     flush();
-    const text = JSON.stringify(B.backupFile(data), null, 2), name = `reference-backup-${today()}.json`, d = D();
+    const text = JSON.stringify(B.backupFile(data), null, 2), name = `atlas-backup-${today()}.json`, d = D();
     if (d && d.saveBackup) {            // the desktop app: a Save dialog that starts in Documents
       try { const where = await d.saveBackup(text, name); if (where) say(`Saved a backup of ${plural(data.boards.length, 'board')}`); }
       catch (e) { say("Couldn't save the backup.", true); }

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Reference board</title>
+    <title>Atlas</title>
     <link rel="stylesheet" href="reference.css" />
     <link rel="stylesheet" href="../shared/theme.css" />
     <script src="../shared/store.js"></script>
@@ -14,6 +14,7 @@
   </head>
   <body>
     <header class="bar">
+      <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>Atlas</div>
       <select id="boards" aria-label="Board" title="Switch board"></select>
       <button id="newBoard" type="button" title="Start another board">New board</button>
       <button id="renameBoard" type="button" title="Rename this board">Rename</button>
@@ -39,7 +40,7 @@
       <button id="import" type="button" title="Add the boards from a backup file (nothing you have is replaced)">Import</button>
       <input id="file" type="file" accept=".json,application/json" hidden />
     </header>
-    <main id="view" tabindex="0" aria-label="Reference board: drag to pan, scroll to zoom">
+    <main id="view" tabindex="0" aria-label="Atlas board: drag to pan, scroll to zoom">
       <div id="world"><svg id="links" aria-hidden="true"></svg></div>
       <textarea id="editor" hidden spellcheck="false"></textarea>
       <div id="noBoards" hidden>
@@ -48,7 +49,7 @@
         <button id="createFirst" type="button" class="primary">Create a board</button>
       </div>
       <div id="empty">
-        <strong>Your reference board</strong>
+        <strong>Your board is empty</strong>
         <span id="emptyHow">Use “Add images…” to put pictures on the board.</span>
         <span class="dim">Scroll to zoom · drag the background to pan · drag a picture to move it</span>
         <span class="dim">Select something, then drag its round handle onto another item to connect them · double-click to add a caption or text</span>

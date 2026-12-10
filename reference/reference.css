@@ -5,7 +5,10 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
 .dim { color: var(--mut); font-size: 12px; }
 .grow { flex: 1; }
 .sep { width: 1px; height: 20px; background: var(--line-hi, var(--line)); }
-.bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+.bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 18px; min-height: 56px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+/* the name of the page, the same on Habits, Roadmaps and Atlas */
+.brand { display: flex; align-items: center; gap: 8px; margin-right: 10px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); }
+.brand .mark { width: 20px; height: 20px; color: var(--acc); }
 .bar button, .bar select { font: inherit; font-size: 13px; color: var(--text); background: none; border: 1px solid var(--line-hi, var(--line)); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
 .bar select { background: var(--panel); max-width: 200px; padding: 4px 8px; }
 .bar button:hover:not(:disabled) { background: var(--raise, var(--line)); }
@@ -80,7 +83,8 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--acc); outl
 
 /* small screens: a tighter toolbar so the board keeps most of the height */
 @media (max-width: 600px) {
-  .bar { padding: 6px 8px; gap: 6px; }
+  .bar { padding: 6px 10px; gap: 6px; min-height: 0; }
+  .brand { margin-right: 4px; }
   .bar button, .bar select { font-size: 12px; padding: 3px 9px; }
   .bar .sep { display: none; }
 }
