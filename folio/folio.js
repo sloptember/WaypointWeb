@@ -9,6 +9,7 @@
   const S = window.Script, M = window.Model, T = window.Templates;
   const $ = (id) => document.getElementById(id);
   const db = window.Store.app('folio');
+  window.Theme.watch();   // follow the site theme and accent when they change in the header Themes panel
   const D = () => { try { return (window.top && window.top.waypointDesktop) || null; } catch (e) { return null; } };
   const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
