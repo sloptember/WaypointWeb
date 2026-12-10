@@ -282,6 +282,7 @@
   let pinch = null;
   const pinchNow = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   view.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('#noBoards')) return;   // the "Create a board" button is a real button: leave it its own focus and click
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (fingers.size === 2) {
       drag = null; view.classList.remove('panning', 'linking'); closeEditor(true);
