@@ -38,6 +38,8 @@
   // --------------------------------------------------------------- drawing
   const els = new Map();
   let selected = null, selLink = null;
+  const multi = new Set();        // several items picked with a selection box or Shift+click (selected is null then)
+  let boxMode = false, lastPack = null;
   const byId = (id) => state.items.find((i) => i.id === id);
 
   function applyView() {
@@ -64,7 +66,7 @@
   function place(it) {
     const e = els.get(it.id) || build(it);
     e.style.left = it.x + 'px'; e.style.top = it.y + 'px'; e.style.width = it.w + 'px'; e.style.height = it.h + 'px'; e.style.zIndex = zOf(it);
-    e.classList.toggle('sel', it.id === selected);
+    e.classList.toggle('sel', it.id === selected); e.classList.toggle('msel', multi.has(it.id));
     if (it.c) e.dataset.c = it.c; else delete e.dataset.c;
     if (it.k === 'img') e.querySelector('.cap').textContent = it.cap || '';
     else if (it.k === 'note') e.querySelector('.txt').textContent = it.text || '';
@@ -95,7 +97,7 @@
     state.items.forEach(place);
     empty.hidden = none() || state.items.length > 0;
     $('noBoards').hidden = !none();
-    for (const id of ['add', 'addNote', 'addFrame', 'fit', 'reset', 'renameBoard', 'deleteBoard', 'clear', 'backup']) $(id).disabled = none();
+    for (const id of ['add', 'addNote', 'addFrame', 'fit', 'reset', 'renameBoard', 'deleteBoard', 'clear', 'backup', 'pack', 'boxMode']) $(id).disabled = none();
     removeBtn.disabled = none() || (selected == null && selLink == null);
     const it = selected != null ? byId(selected) : null, lk = selLink != null ? state.links.find((l) => l.id === selLink) : null;
     const colourable = !!it && it.k !== 'img';
@@ -106,12 +108,12 @@
     applyView();
   }
   const select = (id) => {
-    selected = id; selLink = null;
+    selected = id; selLink = null; multi.clear();
     if (id != null) { const it = byId(id); if (it) it.z = state.nextZ++; }
     render();
   };
-  const selectLink = (id) => { selected = null; selLink = id; render(); };
-  const deselect = () => { if (selected != null || selLink != null) { selected = null; selLink = null; render(); } };
+  const selectLink = (id) => { selected = null; selLink = id; multi.clear(); render(); };
+  const deselect = () => { if (selected != null || selLink != null || multi.size) { selected = null; selLink = null; multi.clear(); render(); } };
 
   // colour swatches (for notes and frames): none + the eight
   for (const c of [''].concat(B.COLORS)) {
@@ -305,10 +307,27 @@
       if (it) { select(it.id); editItem(it); } else { const l = state.links.find((x) => x.id === Number(lkEl.dataset.link)); if (l) editLink(l); }
       return;
     }
-    if (hnd && it) {
+    if (e.button === 0 && !hnd && e.shiftKey && it) {            // Shift+click adds a picture to the selection, or takes it out
+      const set = new Set(multi.size ? multi : selected != null ? [selected] : []);
+      if (set.has(it.id)) set.delete(it.id); else set.add(it.id);
+      selected = null; selLink = null; multi.clear(); set.forEach((id) => multi.add(id));
+      if (multi.size === 1) select([...multi][0]); else render();
+      e.preventDefault(); return;
+    }
+    if (e.button === 0 && !it && !lkEl && !hnd && (e.shiftKey || boxMode)) {   // a box drawn on empty space picks what it touches
+      const band = document.createElement('div'); band.className = 'band'; view.append(band);
+      const r = view.getBoundingClientRect();
+      drag = { kind: 'box', sx: e.clientX, sy: e.clientY, band, r };
+      selected = null; selLink = null; multi.clear(); render();
+    } else if (hnd && it) {
       if (selected !== it.id) select(it.id);
       if (hnd.dataset.h === 'rs') drag = { kind: 'resize', it, sx: e.clientX, sy: e.clientY, ow: it.w, oh: it.h };
       else { drag = { kind: 'link', it, tx: it.x + it.w, ty: it.y + it.h / 2 }; view.classList.add('linking'); }
+    } else if (it && multi.has(it.id)) {                      // dragging one of several selected: they all move together
+      const group = new Map();
+      for (const id of multi) { const m = byId(id); if (m && m !== it) group.set(m.id, m); }
+      for (const id of multi) { const m = byId(id); if (m && m.k === 'frame') for (const c of B.members(m, state.items)) if (c !== it) group.set(c.id, c); }
+      drag = { kind: 'item', it, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, kids: [...group.values()].map((m) => ({ m, ox: m.x, oy: m.y })) };
     } else if (it) {
       select(it.id);
       const kids = it.k === 'frame' ? B.members(it, state.items).map((m) => ({ m, ox: m.x, oy: m.y })) : [];
@@ -340,6 +359,15 @@
     }
     if (!drag) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, z = state.view.z;
+    if (drag.kind === 'box') {
+      const r = drag.r, x0 = Math.min(drag.sx, e.clientX) - r.left, y0 = Math.min(drag.sy, e.clientY) - r.top;
+      Object.assign(drag.band.style, { left: x0 + 'px', top: y0 + 'px', width: Math.abs(dx) + 'px', height: Math.abs(dy) + 'px' });
+      const a = toWorld(drag.sx, drag.sy), b = toWorld(e.clientX, e.clientY), l = Math.min(a.x, b.x), rr = Math.max(a.x, b.x), t = Math.min(a.y, b.y), bb = Math.max(a.y, b.y);
+      const hit = B.inRect(state.items, a.x, a.y, b.x, b.y).filter((it) => it.k !== 'frame' || (it.x >= l && it.y >= t && it.x + it.w <= rr && it.y + it.h <= bb));   // a frame only when the box holds all of it
+      multi.clear(); hit.forEach((it) => multi.add(it.id));
+      for (const [id, el] of els) el.classList.toggle('msel', multi.has(id));
+      return;
+    }
     if (drag.kind === 'item') {
       drag.it.x = Math.round(drag.ox + dx / z); drag.it.y = Math.round(drag.oy + dy / z); place(drag.it);
       for (const k of drag.kids) { k.m.x = k.ox + (drag.it.x - drag.ox); k.m.y = k.oy + (drag.it.y - drag.oy); place(k.m); }
@@ -360,6 +388,12 @@
     if (!drag) return;
     const d = drag; drag = null;
     view.classList.remove('panning', 'linking');
+    if (d.kind === 'box') {
+      d.band.remove();
+      if (multi.size === 1) select([...multi][0]); else render();
+      if (multi.size > 1) say(`${plural(multi.size, 'item')} selected: drag one to move them all, or press Compact to pack them`);
+      return;
+    }
     if (d.kind === 'link') {
       const p = toWorld(e.clientX, e.clientY), other = hitItem(p.x, p.y, d.it.id);
       if (other) { const l = connect(d.it.id, other.id); if (l) { selectLink(l.id); return; } }
@@ -415,6 +449,34 @@
   }
   removeBtn.addEventListener('click', removeSelected);
 
+  /** Packs the picked items (two or more), or every picture when fewer are picked, as tightly as it can without overlaps
+      or changing any size. The block keeps the top-left corner where the items were. Ctrl+Z puts them back. */
+  function compact() {
+    if (none()) return;
+    const picked = multi.size >= 2;
+    const chosen = picked ? state.items.filter((i) => multi.has(i.id)) : state.items.filter((i) => i.k === 'img');
+    if (chosen.length < 2) return say(picked ? 'Pick two or more items to pack.' : 'Add at least two pictures to pack them.', true);
+    const GAP = 14, CAP = 28;
+    const r = B.pack(chosen.map((i) => ({ id: i.id, w: i.w, h: i.h + (i.k === 'img' && i.cap ? CAP : 0) })), GAP);
+    const ox = Math.min(...chosen.map((i) => i.x)), oy = Math.min(...chosen.map((i) => i.y));
+    lastPack = chosen.map((i) => ({ id: i.id, x: i.x, y: i.y }));
+    for (const i of chosen) { i.x = Math.round(ox + r.pos[i.id].x); i.y = Math.round(oy + r.pos[i.id].y); }
+    render(); save();
+    if (!picked) fit();
+    say(`Packed ${plural(chosen.length, picked ? 'item' : 'picture')} close together. Ctrl+Z puts them back`);
+  }
+  function undoPack() {
+    if (!lastPack) return false;
+    for (const p of lastPack) { const it = byId(p.id); if (it) { it.x = p.x; it.y = p.y; } }
+    lastPack = null; render(); save(); say('Put them back where they were');
+    return true;
+  }
+  $('pack').addEventListener('click', compact);
+  $('boxMode').addEventListener('click', () => {
+    boxMode = !boxMode; $('boxMode').setAttribute('aria-pressed', String(boxMode)); view.classList.toggle('boxing', boxMode);
+    say(boxMode ? 'Drag on empty space to draw a selection box (click Select again to pan)' : '');
+  });
+
   function arm(btn, label, ask, action) {
     if (btn._t) { clearTimeout(btn._t); btn._t = 0; btn.textContent = label; action(); return; }
     btn.textContent = ask;
@@ -424,7 +486,7 @@
     if (!state.items.length) return;
     arm(clearBtn, 'Clear board', 'Click again to clear', async () => {
       const names = state.items.filter((i) => i.img).map((i) => i.img);
-      state.items = []; state.links = []; selected = selLink = null; render(); save();
+      state.items = []; state.links = []; selected = selLink = null; multi.clear(); lastPack = null; render(); save();
       const n = await release(names);
       say(n ? `Cleared the board and deleted ${n} picture file${n > 1 ? 's' : ''}` : 'Cleared the board');
     });
@@ -479,7 +541,7 @@
   function showBoard(b) {
     closeEditor(false); flush();
     for (const e of els.values()) e.remove();
-    els.clear(); selected = selLink = null; drag = null;
+    els.clear(); selected = selLink = null; multi.clear(); lastPack = null; drag = null;
     state = b; data.cur = b.id;
     if (!b.items.length && b.view.x === 0 && b.view.y === 0) b.view = { x: view.clientWidth / 2 || 400, y: view.clientHeight / 2 || 250, z: 1 };
     renderBoards(); render(); flush();
@@ -516,7 +578,7 @@
     data.boards = data.boards.filter((x) => x !== b);
     if (state === b) {
       if (data.boards.length) showBoard(data.boards[0]);
-      else { closeEditor(false); for (const e of els.values()) e.remove(); els.clear(); selected = selLink = null; drag = null; state = B.blank(0, ''); data.cur = null; renderBoards(); render(); }
+      else { closeEditor(false); for (const e of els.values()) e.remove(); els.clear(); selected = selLink = null; multi.clear(); lastPack = null; drag = null; state = B.blank(0, ''); data.cur = null; renderBoards(); render(); }
     } else renderBoards();
     flush();
     return release(names);
@@ -533,6 +595,7 @@
     if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
     else if (e.key === 'Escape') deselect();
+    else if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { if (undoPack()) e.preventDefault(); }
     else if (e.key === 'f' || e.key === 'F') fit();
     else if (e.key === '0') $('reset').click();
   });
@@ -546,5 +609,5 @@
   renderBoards(); render();
   if (!db.get(KEY) && !none()) flush();       // first run after updating from 1.1: write the new format right away
   // handles for the automatic checks (tests/smoke.js)
-  window.__reference = { importText, backupText: () => JSON.stringify(B.backupFile(data)), state: () => state, data: () => data, put, fit, addNote, addFrame, connect, newBoard, deleteBoard, showBoard, release, select };
+  window.__reference = { importText, backupText: () => JSON.stringify(B.backupFile(data)), state: () => state, data: () => data, put, fit, compact, undoPack, multi, addNote, addFrame, connect, newBoard, deleteBoard, showBoard, release, select };
 })();

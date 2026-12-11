@@ -49,6 +49,10 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--acc); outl
 .item { position: absolute; user-select: none; -webkit-user-drag: none; cursor: move; }
 .item img { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; border-radius: 2px; box-shadow: 0 2px 12px rgb(0 0 0 / 35%); }
 .item.sel { outline: calc(2px / var(--z, 1)) solid var(--acc); outline-offset: calc(2px / var(--z, 1)); }
+.item.msel { outline: calc(2px / var(--z, 1)) solid var(--acc); outline-offset: calc(2px / var(--z, 1)); }
+.band { position: absolute; z-index: 9; border: 1px solid var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); pointer-events: none; }
+#view.boxing { cursor: crosshair; }
+#boxMode[aria-pressed='true'] { background: var(--acc); border-color: var(--acc); color: var(--on-acc, #0b0c0f); }
 .cap { position: absolute; left: 0; right: 0; top: 100%; padding-top: 4px; font-size: 13px; line-height: 1.3; color: var(--text); text-align: center; pointer-events: none; overflow-wrap: anywhere; }
 .cap:empty { display: none; }
 

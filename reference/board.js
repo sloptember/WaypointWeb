@@ -156,6 +156,62 @@
     });
   }
 
-  const api = { backupFile, readBackup, addBoards, NAME, URL_RE, isImg, COLORS, MIN_Z, MAX_Z, START, clamp, blank, cleanBoard, load, serialize, namesIn, orphans, clip, linkEnds, members };
+
+  /** Packs boxes into the smallest block it can find without overlaps and without changing any box's size.
+      `boxes` is [{id, w, h}]; `gap` is the space kept between neighbours. Returns { pos: {id: {x, y}}, w, h } with the
+      block's top-left corner at 0,0. It tries several block widths and two orders (tallest first, biggest first) with a
+      "bottom-left" rule (each box goes where its lower edge ends up highest, then leftmost) and keeps the smallest block,
+      preferring one that is not a long thin strip. Same input, same result. */
+  function pack(boxes, gap) {
+    gap = Math.max(0, num(gap, 0));
+    const list = boxes.map((b) => ({ id: b.id, w: Math.max(1, b.w) + gap, h: Math.max(1, b.h) + gap }));
+    if (!list.length) return { pos: {}, w: 0, h: 0 };
+    const total = list.reduce((a, b) => a + b.w * b.h, 0), maxW = Math.max(...list.map((b) => b.w));
+    const orders = [list.slice().sort((a, b) => b.h - a.h || b.w - a.w || a.id - b.id), list.slice().sort((a, b) => b.w * b.h - a.w * a.h || a.id - b.id)];
+    const widths = new Set();
+    for (let f = 0.6; f <= 2.6; f += 0.1) widths.add(Math.round(Math.max(maxW, Math.sqrt(total) * f)));
+    let best = null;
+    for (const order of orders) for (const W of widths) {
+      const r = packStrip(order, W);
+      const asp = Math.max(r.w / r.h, r.h / r.w), score = r.w * r.h * (asp > 2.2 ? 1 + 0.12 * (asp - 2.2) : 1);
+      if (!best || score < best.score - 1e-9) best = { score, r };
+    }
+    const out = { pos: {}, w: Math.max(0, best.r.w - gap), h: Math.max(0, best.r.h - gap) };
+    for (const id in best.r.pos) out.pos[id] = best.r.pos[id];
+    return out;
+  }
+  function packStrip(order, W) {
+    let free = [{ x: 0, y: 0, w: W, h: 1e9 }];
+    const pos = {};
+    let bw = 0, bh = 0;
+    for (const b of order) {
+      let at = null;
+      for (const f of free) {
+        if (b.w > f.w + 1e-9 || b.h > f.h + 1e-9) continue;
+        const bottom = f.y + b.h;
+        if (!at || bottom < at.bottom - 1e-9 || (Math.abs(bottom - at.bottom) < 1e-9 && f.x < at.x)) at = { x: f.x, y: f.y, bottom };
+      }
+      pos[b.id] = { x: at.x, y: at.y };
+      bw = Math.max(bw, at.x + b.w); bh = Math.max(bh, at.y + b.h);
+      const next = [];
+      for (const f of free) {
+        if (at.x >= f.x + f.w || at.x + b.w <= f.x || at.y >= f.y + f.h || at.y + b.h <= f.y) { next.push(f); continue; }
+        if (at.x > f.x) next.push({ x: f.x, y: f.y, w: at.x - f.x, h: f.h });
+        if (at.x + b.w < f.x + f.w) next.push({ x: at.x + b.w, y: f.y, w: f.x + f.w - at.x - b.w, h: f.h });
+        if (at.y > f.y) next.push({ x: f.x, y: f.y, w: f.w, h: at.y - f.y });
+        if (at.y + b.h < f.y + f.h) next.push({ x: f.x, y: at.y + b.h, w: f.w, h: f.y + f.h - at.y - b.h });
+      }
+      free = next.filter((a, i) => !next.some((c, j) => j !== i && c.x <= a.x && c.y <= a.y && c.x + c.w >= a.x + a.w && c.y + c.h >= a.y + a.h && (j < i || c.x !== a.x || c.y !== a.y || c.w !== a.w || c.h !== a.h)));
+    }
+    return { pos, w: bw, h: bh };
+  }
+
+  /** The items of `items` that a box (world coordinates) touches. */
+  function inRect(items, x0, y0, x1, y1) {
+    const l = Math.min(x0, x1), r = Math.max(x0, x1), t = Math.min(y0, y1), b = Math.max(y0, y1);
+    return items.filter((it) => it.x < r && it.x + it.w > l && it.y < b && it.y + it.h > t);
+  }
+
+  const api = { pack, inRect, backupFile, readBackup, addBoards, NAME, URL_RE, isImg, COLORS, MIN_Z, MAX_Z, START, clamp, blank, cleanBoard, load, serialize, namesIn, orphans, clip, linkEnds, members };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ReferenceBoard = api;
 })(typeof window !== 'undefined' ? window : globalThis);
