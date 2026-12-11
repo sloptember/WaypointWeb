@@ -102,5 +102,36 @@ const small = { id: 5, k: 'frame', x: 10, y: 10, w: 100, h: 100 }, big = { id: 6
 const m = B.members(frame, [frame, inside, partly, outside, small, big]).map((i) => i.id).sort();
 ok(m.join() === '2,5', 'a frame carries what is inside it (by centre) and smaller frames, not others: ' + m);
 
+// --- packing
+function overlaps(boxes, pos, gap) {
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j], pa = pos[a.id], pb = pos[b.id];
+    if (pa.x < pb.x + b.w + gap - 1e-6 && pb.x < pa.x + a.w + gap - 1e-6 && pa.y < pb.y + b.h + gap - 1e-6 && pb.y < pa.y + a.h + gap - 1e-6) return true;
+  }
+  return false;
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const boxes = []; for (let i = 1; i <= 60; i++) boxes.push({ id: i, w: 80 + Math.floor(rnd() * 400), h: 60 + Math.floor(rnd() * 400) });
+const pk = B.pack(boxes, 12);
+ok(Object.keys(pk.pos).length === 60 && !overlaps(boxes, pk.pos, 12), 'pack: every box gets a place and none overlap (gap kept)');
+ok(boxes.every((b) => pk.pos[b.id].x >= 0 && pk.pos[b.id].y >= 0 && pk.pos[b.id].x + b.w <= pk.w + 1e-6 && pk.pos[b.id].y + b.h <= pk.h + 1e-6), 'pack: all boxes are inside the reported block');
+const used = boxes.reduce((a, b) => a + (b.w + 12) * (b.h + 12), 0), blockA = (pk.w + 12) * (pk.h + 12);
+ok(used / blockA > 0.78, 'pack: the block is tight (' + Math.round(100 * used / blockA) + '% filled)');
+ok(JSON.stringify(B.pack(boxes, 12)) === JSON.stringify(pk), 'pack: same input gives the same result');
+ok(B.pack([], 10).w === 0 && Object.keys(B.pack([], 10).pos).length === 0, 'pack: nothing in, nothing out');
+const one = B.pack([{ id: 9, w: 300, h: 200 }], 12);
+ok(one.pos[9].x === 0 && one.pos[9].y === 0 && one.w === 300 && one.h === 200, 'pack: one box stays one box');
+const sq = []; for (let i = 1; i <= 16; i++) sq.push({ id: i, w: 100, h: 100 });
+const ps = B.pack(sq, 0);
+ok(ps.w * ps.h === 160000 && !overlaps(sq, ps.pos, 0), 'pack: sixteen equal squares fill a perfect block');
+const wide = B.pack([{ id: 1, w: 1000, h: 50 }, { id: 2, w: 40, h: 40 }], 5);
+ok(!overlaps([{ id: 1, w: 1000, h: 50 }, { id: 2, w: 40, h: 40 }], wide.pos, 5), 'pack: a box wider than the guess still fits');
+
+// --- box selection
+const its = [{ id: 1, x: 0, y: 0, w: 100, h: 100 }, { id: 2, x: 200, y: 0, w: 100, h: 100 }, { id: 3, x: 0, y: 200, w: 100, h: 100 }];
+ok(B.inRect(its, 90, 90, -50, -50).map((i) => i.id).join() === '1', 'inRect: a box dragged any direction picks what it touches');
+ok(B.inRect(its, -10, -10, 310, 110).map((i) => i.id).join() === '1,2', 'inRect: wide box picks both in the row');
+ok(B.inRect(its, 110, 110, 190, 190).length === 0, 'inRect: empty space picks nothing');
+
 console.log('reference: ' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);
