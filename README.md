@@ -33,7 +33,7 @@
 
 ## 1. What is this?
 
-Waypoint is five small apps inside one page. Switch between them with the tabs at the top.
+Waypoint is six small apps inside one page. Switch between them with the tabs at the top.
 
 | Tab | Use it for | In one sentence |
 |---|---|---|
@@ -42,6 +42,7 @@ Waypoint is five small apps inside one page. Switch between them with the tabs a
 | **Atlas** | Pictures that inspire or explain a project | Collect pictures from the web on boards (like PureRef): note cards, titled frames and connecting lines. |
 | **Coffer** | Money in, money out and what is left | Keep sheets of entries, add things that repeat (weekly, monthly, yearly…), and compare months and years with graphs. |
 | **Folio** | Scripts, scenes and storyboards | Write a script with Tab and Enter, plan it on a beat board, sketch a storyboard and share it all as a PDF. Starters for short films, YouTube videos, documentaries and more. |
+| **Fuel** | Planning what you eat in a day | Put meals on a timeline, see the energy, carbs, protein and micros in each, and find out where carbs can go and where they can stay. |
 
 All the apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
 
@@ -77,6 +78,45 @@ All the apps use the same look: a black background, white text and **one accent 
 - **Beats** is a board of cards in columns (acts, sequences, anything): drag a card by its handle or use the arrows, colour it, tick it done. **Storyboard** has panels with a **sketch pad** (pen, eraser, colours, undo), a picture from your computer or a picture link, shot size, angle, movement, seconds, what happens, sound and notes; **Make panels from scenes** adds one panel per scene. **World** keeps characters and locations (and adds the ones your script uses). **Stats** shows pages, words, running time, who speaks most, where it happens, inside or outside and time of day. **Versions** saves copies of the script, shows what changed since a copy, and goes back to one (the script as it was is kept first).
 - **Export PDF** makes a **Script** (title page, page numbers, optional scene numbers and watermark; A4 or US Letter), a **Storyboard** (six panels to a landscape page), a **Beat board and outline** (beats, scenes with their page numbers, characters, locations) or a **Full package** of all three. The PDF is made on your device and never uploaded. **Fountain** saves a screenplay as plain text that other script programs open; **Import script** reads a Fountain or plain text file.
 - **Backup** downloads every project, with its versions and storyboard pictures, as one `.json` file (`Folio backup <date>.json`); **Import** adds the projects from such a file next to yours and never replaces any.
+
+**Fuel in a few lines**
+
+- A **plan** is one day of eating. Make one for each kind of day (run day, rest day…) with optional targets for energy, carbs, protein and fat. **Edit plan** also copies or deletes it.
+- The **timeline** on the left has a node per meal: breakfast, lunch, dinner, snack, pre-run, post-run, pre-workout, post-workout or other. Click a **+** on the line to add a meal at that time. Each meal has a pie of where its energy comes from and a small ring per micronutrient, full at the Daily Value. Tick **Detailed** in the top bar to list every food with its numbers, change amounts and untick foods.
+- The right side adds up the **whole day**: against your targets, how much is eaten around training and how much in the rest of the day, and which foods bring the most carbs (or protein, fat or energy).
+- With **Detailed** on, **untick** a food or a whole meal to see the day without it. It stays in the plan, and the page shows what you saved.
+- **Foods & meals** is where foods and saved meals are added, changed and removed. **Add common foods** puts in 26 staples with typical values; check them against your own labels. A value you don't know can stay empty: totals then show a **+**, because the real number may be higher.
+- **Export** saves or copies everything, or one plan, as JSON. **Import** takes a file or pasted text and adds it next to what you have; a taken name gets "(imported)".
+
+### Fuel's JSON
+
+Made to be written by hand or by an AI. Foods are matched by name, and can be ones already in the app.
+
+```json
+{
+  "app": "fuel",
+  "foods": [
+    { "name": "Oats", "per": 100, "unit": "g", "kcal": 379, "carbs": 67.7, "protein": 13.2, "fat": 6.5, "fibre": 10.1, "iron": 4.3 },
+    { "name": "Egg", "per": 1, "unit": "egg", "carbs": 0.4, "protein": 6.3, "fat": 4.8 }
+  ],
+  "savedMeals": [],
+  "plans": [
+    {
+      "name": "Run day",
+      "targets": { "kcal": 2400, "carbs": 250, "protein": 150, "fat": 70 },
+      "meals": [
+        { "type": "pre-run", "time": "06:30", "name": "Small bowl", "note": "", "items": [{ "food": "Oats", "amount": 40 }] },
+        { "type": "breakfast", "time": "08:30", "items": [{ "food": "Egg", "amount": 3 }, { "food": "Oats", "amount": 60, "off": true }] }
+      ]
+    }
+  ]
+}
+```
+
+- `type`: `breakfast`, `lunch`, `dinner`, `snack`, `pre-run`, `post-run`, `pre-workout`, `post-workout` or `other`.
+- A food's numbers are for `per` of its `unit`, and `amount` in a meal is in that same unit.
+- Grams: `carbs`, `protein`, `fat`, `fibre`, `sugar`, `satfat`. Milligrams: `sodium`, `potassium`, `calcium`, `iron`, `magnesium`, `zinc`, `vitC`. Micrograms: `vitA`, `vitD`, `vitB12`, `folate`. Leave out what you don't know; don't write 0. Without `kcal` it is worked out from the macros.
+- `"off": true` on a meal or an item keeps it in the plan but out of the totals.
 
 ---
 
@@ -348,6 +388,7 @@ Waypoint has **no server**. It saves into your browser's *local storage* for the
 |---|---|
 | `waypoint/habits/` | Habits' data |
 | `waypoint/roadmaps/` | Roadmaps' data |
+| `waypoint/fuel/` | Fuel's foods, saved meals and plans |
 | `waypoint/site/` | Settings every app shares: the accent colour and the sound switch |
 
 All sites published under the same `github.io` account share one browser storage area, so the `waypoint/` prefix also keeps Waypoint apart from other sites, such as the stand-alone [roadmap_web](https://github.com/sloptember/roadmap_web). The first time you open this version it **copies** data from the older keys (`habit-tracker-v1` and `roadmaps-web/v1`) into the new places and leaves the old keys untouched.
@@ -520,7 +561,9 @@ folio/                      The Folio script app.
   views.js                  Beats, Storyboard (with the sketch pad), World, Stats and Versions.
   start.js                  Draws the page once everything has loaded.
 
-tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio).
+fuel/                       The Fuel meal planner (nutrition.js has the rules and the JSON format, fuel.js the screen).
+
+tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio, Fuel).
 tools/serve.js              A tiny local web server for trying the site on your computer.
 .github/workflows/pages.yml Runs the tests, then publishes the site to GitHub Pages.
 package.json                Project info and the `npm start` / `npm test` commands.

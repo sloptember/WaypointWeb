@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fuel</title>
+    <meta name="description" content="Plan a day of eating on a timeline and see where the energy, carbs, protein and micronutrients come from. Runs in your browser; your data stays on your device." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="fuel.css" />
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <script src="../shared/store.js"></script>
+    <script src="../shared/accent.js"></script>
+    <script src="../shared/themes.js"></script>
+    <script src="../shared/theme.js"></script>
+    <script>window.Theme.apply();</script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Fuel</div>
+      <select id="plans" aria-label="Plan" title="Switch plan"></select>
+      <button id="newPlan" type="button" title="Start another day plan">New plan</button>
+      <button id="editPlan" type="button" title="Rename this plan, set its targets, copy or delete it">Edit plan</button>
+      <span class="sep"></span>
+      <button id="addMeal" type="button" class="primary">+ Meal</button>
+      <button id="library" type="button" title="Add, change and remove foods and saved meals">Foods &amp; meals</button>
+      <label class="chk" title="Show every food in each meal, with its numbers"><input id="detailed" type="checkbox" />Detailed</label>
+      <span class="grow"></span>
+      <button id="export" type="button" title="Save or copy your data as JSON">Export</button>
+      <button id="import" type="button" title="Add foods and plans from JSON (nothing you have is replaced)">Import</button>
+      <input id="file" type="file" accept=".json,application/json" hidden />
+    </header>
+    <main>
+      <div id="noPlans" hidden>
+        <strong>No plans</strong>
+        <span>A plan is one day of eating. Make one for each kind of day, like a run day and a rest day.</span>
+        <span><button id="createFirst" type="button" class="primary">Create a plan</button> <button id="importFirst" type="button">Import JSON</button></span>
+      </div>
+      <div id="app" hidden>
+        <section id="timeline" aria-label="Meals"></section>
+        <aside id="totals" aria-label="Whole day"></aside>
+      </div>
+    </main>
+    <div id="toast" role="status"></div>
+    <dialog id="dlg"></dialog>
+    <dialog id="dlg2"></dialog>
+    <script src="nutrition.js"></script>
+    <script src="fuel.js"></script>
+  </body>
+</html>
