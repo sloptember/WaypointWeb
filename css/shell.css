@@ -23,6 +23,7 @@ iframe[hidden] { display: none; }
 /* Themes button and panel (js/themes-ui.js) */
 .tbtn { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
 .tbtn svg { width: 15px; height: 15px; color: var(--acc); }
+.tbtn[hidden] { display: none; }
 .tbtn:hover, .tbtn[aria-expanded='true'] { background: var(--panel); border-color: var(--line-hi, var(--line)); }
 .tp { position: fixed; z-index: 50; top: 50px; right: 12px; width: 392px; max-width: calc(100vw - 24px); max-height: calc(100vh - 62px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line-hi, var(--line)); border-radius: 14px; box-shadow: var(--shadow-pop, 0 12px 32px rgb(0 0 0 / 50%)); overflow: hidden; }
 .tp[hidden] { display: none; }

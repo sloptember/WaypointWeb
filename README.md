@@ -139,6 +139,16 @@ Made to be written by hand or by an AI. Foods are matched by name, and can be on
 
 That's the whole idea. The rest of this guide explains every control.
 
+**Install it as an app (optional)**
+
+Waypoint can open in its own window with its own icon on the taskbar, Start menu or home screen, like any other app.
+
+- **Windows / Mac (Chrome or Edge):** click **Install** in the header, or the install icon at the right of the address bar. On Windows, right-click its taskbar icon and choose **Pin to taskbar**. Right-clicking the icon also lists every app (Habits, Roadmaps, …) to open it straight there.
+- **Android (Chrome):** menu **⋮ → Install app** (or **Add to Home screen**).
+- **iPhone / iPad (Safari):** **Share → Add to Home Screen**.
+
+It's the same site with the same data: installing doesn't copy or move anything. Each app you've opened once also opens without a connection. To remove it, uninstall it like any app; your data stays in the browser.
+
 ---
 
 ## 3. Habits: the full guide
@@ -511,6 +521,10 @@ index.html                  The page you open: a header with the two tabs.
 css/shell.css               Styles for that header, the tabs and the Themes panel.
 js/shell.js                 Switches tabs, remembers the tab in the address (#habits / #roadmaps).
 js/themes-ui.js             The Themes button and panel: presets, search, groups, Customise colours, Reset.
+js/pwa.js                   Install as an app: registers sw.js and shows the Install button when the browser offers it.
+manifest.webmanifest        The app's name, icons, window style and the per-app shortcuts (taskbar right-click menu).
+sw.js                       The service worker: always fetches fresh when online, keeps a copy so opened apps work offline.
+icons/                      App icons (192, 512, a maskable one for Android, and the iPhone one). Made from the header logo.
 
 shared/store.js             Saved data: gives each app its own namespace, holds the shared site settings, and moves old data over once.
 shared/accent.js            The site accent colour (and per-roadmap colours) as shades for every part of the site.
