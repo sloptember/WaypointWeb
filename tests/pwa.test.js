@@ -34,7 +34,8 @@ const cp = read('.github/workflows/pages.yml').match(/cp -r ([^\n]+) _site\//)[1
 for (const f of ['manifest.webmanifest', 'sw.js', 'icons']) ok(cp.includes(f), 'the deploy copies ' + f);
 const sw = read('sw.js');
 ok(/addEventListener\('fetch'/.test(sw) && /origin !== self\.location\.origin/.test(sw), 'the service worker only handles this site\'s own requests');
-ok(!/localStorage/.test(sw), 'the service worker never touches saved data');
+const swCode = sw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');   // the comments may mention it
+ok(/caches\.open/.test(swCode) && !/localStorage/.test(swCode), 'the service worker never touches saved data');
 
 // ---- the Install button
 function page(url, sw) {
@@ -56,9 +57,10 @@ function page(url, sw) {
   w.dispatchEvent(new w.Event('load'));
   await new Promise((r) => setTimeout(r, 20));
   ok(reg[0] === 'sw.js', 'the service worker is registered on the web');
-  const msg = reg[1];
+  // the page's own load event can fire as well as the one above, so look for the message instead of counting on its place
+  const msg = reg.find((x) => x && x.type === 'cache');
   ok(msg && msg.type === 'cache' && msg.urls.includes('https://me.github.io/WaypointWeb/') && msg.urls.every((u) => u.startsWith('https://me.github.io/')),
-    'first visit: the page hands the worker its own already-loaded files to keep');
+    'first visit: the page hands the worker its own already-loaded files to keep; got ' + JSON.stringify(reg));
   let prompted = 0;
   const ev = new w.Event('beforeinstallprompt', { cancelable: true });
   ev.prompt = () => { prompted++; return Promise.resolve(); };
