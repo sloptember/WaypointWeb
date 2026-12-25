@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Waypoint",
   "short_name": "Waypoint",
-  "description": "Daily habits, learning roadmaps, a picture board, your money and your meals in one place. Your data stays on your device.",
+  "description": "Daily habits, learning roadmaps, a picture board, your money, your meals and your job hunt in one place. Your data stays on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -19,6 +19,7 @@
     { "name": "Atlas", "url": "./#reference", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Coffer", "url": "./#coffer", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Folio", "url": "./#folio", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Fuel", "url": "./#fuel", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Fuel", "url": "./#fuel", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Hunt", "url": "./#hunt", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

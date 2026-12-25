@@ -33,7 +33,7 @@
 
 ## 1. What is this?
 
-Waypoint is six small apps inside one page. Switch between them with the tabs at the top.
+Waypoint is seven small apps inside one page. Switch between them with the tabs at the top.
 
 | Tab | Use it for | In one sentence |
 |---|---|---|
@@ -43,6 +43,7 @@ Waypoint is six small apps inside one page. Switch between them with the tabs at
 | **Coffer** | Money in, money out and what is left | Keep sheets of entries, add things that repeat (weekly, monthly, yearly…), and compare months and years with graphs. |
 | **Folio** | Scripts, scenes and storyboards | Write a script with Tab and Enter, plan it on a beat board, sketch a storyboard and share it all as a PDF. Starters for short films, YouTube videos, documentaries and more. |
 | **Fuel** | Planning what you eat in a day | Put meals on a timeline, see the energy, carbs, protein and micros in each, and find out where carbs can go and where they can stay. |
+| **Hunt** | Applying for jobs | Keep a ticket per application, log replies and interview rounds, and see in a funnel how many turn into interviews and offers. |
 
 All the apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
 
@@ -87,6 +88,16 @@ All the apps use the same look: a black background, white text and **one accent 
 - With **Detailed** on, **untick** a food or a whole meal to see the day without it. It stays in the plan, and the page shows what you saved.
 - **Foods & meals** is where foods and saved meals are added, changed and removed. **Add common foods** puts in 26 staples with typical values; check them against your own labels. A value you don't know can stay empty: totals then show a **+**, because the real number may be higher.
 - **Export** saves or copies everything, or one plan, as JSON. **Import** takes a file or pasted text and adds it next to what you have; a taken name gets "(imported)".
+
+**Hunt in a few lines**
+
+- **+ Job** (or **N**) adds an application: title, company, date, link, where you found it and a description (links, `**bold**`, `# headings` and `- lists` work). Clear the date for a job you haven't applied for yet.
+- The table shows **active** applications. Offers, idle, rejected and withdrawn ones are hidden until you switch on their button above it. Click a heading to sort.
+- Click a job to open its **ticket**. Everything in it can be edited and saves by itself. The buttons at the top (and the **Update** menu in the table) log the next step: a reply, an interview, an offer, a rejection with a reason, withdrawing or a note. Add as many interview rounds as there are; each one is waiting, passed or not passed. Every step is kept in the **Journey**, where its date and details can be changed.
+- An application with no reply for **60 days** goes **idle** by itself (change the number in the top bar). Your own notes don't count as a reply. **Set active again** brings back an idle, rejected or withdrawn job and starts the count over.
+- Not passing a round marks the job as rejected. Deleting and every other step can be undone from the message at the bottom.
+- **Funnel** shows applied → interview landed → interview passed → job offer, with counts and percentages, why the others stopped at each stage, how each interview round went, and which sources bring interviews. *Passed* means every round so far was passed; one still waiting doesn't count yet. An offer always counts as passed.
+- **Backup** downloads every job as one `.json` file (`hunt-backup-<date>.json`); **Import** adds the jobs from such a file next to yours and never replaces any.
 
 ### Fuel's JSON
 
@@ -399,6 +410,7 @@ Waypoint has **no server**. It saves into your browser's *local storage* for the
 | `waypoint/habits/` | Habits' data |
 | `waypoint/roadmaps/` | Roadmaps' data |
 | `waypoint/fuel/` | Fuel's foods, saved meals and plans |
+| `waypoint/hunt/` | Hunt's job applications |
 | `waypoint/site/` | Settings every app shares: the accent colour and the sound switch |
 
 All sites published under the same `github.io` account share one browser storage area, so the `waypoint/` prefix also keeps Waypoint apart from other sites, such as the stand-alone [roadmap_web](https://github.com/sloptember/roadmap_web). The first time you open this version it **copies** data from the older keys (`habit-tracker-v1` and `roadmaps-web/v1`) into the new places and leaves the old keys untouched.
@@ -577,7 +589,9 @@ folio/                      The Folio script app.
 
 fuel/                       The Fuel meal planner (nutrition.js has the rules and the JSON format, fuel.js the screen).
 
-tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio, Fuel).
+hunt/                       The Hunt job application tracker (jobs.js has the rules and the funnel, hunt.js the screen).
+
+tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio, Fuel, Hunt).
 tools/serve.js              A tiny local web server for trying the site on your computer.
 .github/workflows/pages.yml Runs the tests, then publishes the site to GitHub Pages.
 package.json                Project info and the `npm start` / `npm test` commands.

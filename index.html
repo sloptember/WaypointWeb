@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Waypoint</title>
-    <meta name="description" content="Daily habits, learning roadmaps, a picture board, your money and your meals in one place. Runs in your browser; your data stays on your device." />
+    <meta name="description" content="Daily habits, learning roadmaps, a picture board, your money, your meals and your job hunt in one place. Runs in your browser; your data stays on your device." />
     <meta name="theme-color" content="#0b0c0f" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='18' r='2'/%3E%3Ccircle cx='18' cy='6' r='2'/%3E%3Cpath d='M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5'/%3E%3C/svg%3E" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -30,6 +30,7 @@
         <button role="tab" id="tab-coffer" data-tab="coffer" aria-controls="view-coffer">Coffer</button>
         <button role="tab" id="tab-folio" data-tab="folio" aria-controls="view-folio">Folio</button>
         <button role="tab" id="tab-fuel" data-tab="fuel" aria-controls="view-fuel">Fuel</button>
+        <button role="tab" id="tab-hunt" data-tab="hunt" aria-controls="view-hunt">Hunt</button>
       </nav>
       <span class="grow"></span>
       <button id="themeBtn" class="tbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePanel" title="Change the look of the whole site">
@@ -49,6 +50,7 @@
       <iframe id="view-coffer" data-src="coffer/index.html" title="Coffer" role="tabpanel" aria-labelledby="tab-coffer" hidden></iframe>
       <iframe id="view-folio" data-src="folio/index.html" title="Folio" role="tabpanel" aria-labelledby="tab-folio" hidden></iframe>
       <iframe id="view-fuel" data-src="fuel/index.html" title="Fuel" role="tabpanel" aria-labelledby="tab-fuel" hidden></iframe>
+      <iframe id="view-hunt" data-src="hunt/index.html" title="Hunt" role="tabpanel" aria-labelledby="tab-hunt" hidden></iframe>
     </main>
     <nav class="bottombar" aria-label="Sections">
       <button type="button" data-tab="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg><span>Habits</span></button>
@@ -57,6 +59,7 @@
       <button type="button" data-tab="coffer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg><span>Coffer</span></button>
       <button type="button" data-tab="folio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /><path d="m6.2 5.3 3.1 3.9" /><path d="m12.4 3.4 3.1 4" /><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg><span>Folio</span></button>
       <button type="button" data-tab="fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg><span>Fuel</span></button>
+      <button type="button" data-tab="hunt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></svg><span>Hunt</span></button>
       <button type="button" id="bbThemes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14.5" cy="7.5" r="1" /></svg><span>Themes</span></button>
     </nav>
     <section id="themePanel" class="tp" role="dialog" aria-label="Themes" hidden></section>
