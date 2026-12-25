@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Waypoint",
+  "short_name": "Waypoint",
+  "description": "Daily habits, learning roadmaps, a picture board, your money, your meals and your job hunt in one place. Your data stays on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0c0f",
+  "theme_color": "#0b0c0f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Habits", "url": "./#habits", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Roadmaps", "url": "./#roadmaps", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Atlas", "url": "./#reference", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Coffer", "url": "./#coffer", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Folio", "url": "./#folio", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Fuel", "url": "./#fuel", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Hunt", "url": "./#hunt", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

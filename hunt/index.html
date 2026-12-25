@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hunt</title>
+    <meta name="description" content="Track job applications from applying to the offer, and see where they stop. Runs in your browser; your data stays on your device." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3Crect width='20' height='14' x='2' y='6' rx='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="hunt.css" />
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <script src="../shared/store.js"></script>
+    <script src="../shared/accent.js"></script>
+    <script src="../shared/themes.js"></script>
+    <script src="../shared/theme.js"></script>
+    <script>window.Theme.apply();</script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Hunt</div>
+      <div class="seg" id="views" role="group" aria-label="View"><button type="button" data-v="jobs">Applications</button><button type="button" data-v="stats">Funnel</button></div>
+      <span class="sep"></span>
+      <button id="add" type="button" class="primary" title="Add a job (N)">+ Job</button>
+      <span class="grow"></span>
+      <label class="idle" title="An application with no reply for this many days counts as idle">Idle after <input id="idle" type="number" min="1" max="999" step="1" /> days</label>
+      <button id="backup" type="button" title="Save every job as one file">Backup</button>
+      <button id="import" type="button" title="Add the jobs from a backup file (nothing you have is replaced)">Import</button>
+      <input id="file" type="file" accept=".json,application/json" hidden />
+    </header>
+    <main>
+      <section id="jobs" class="view" aria-label="Applications">
+        <div class="filters">
+          <div id="chips" role="group" aria-label="Show"></div>
+          <input id="q" type="search" placeholder="Search jobs…   /" aria-label="Search jobs" autocomplete="off" />
+        </div>
+        <div class="split">
+          <div id="table" class="pane"></div>
+          <aside id="ticket" class="pane" aria-label="Job details" hidden></aside>
+        </div>
+      </section>
+      <section id="stats" class="view" aria-label="Funnel" hidden></section>
+    </main>
+    <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button">Undo</button></div>
+    <dialog id="dlg"></dialog>
+    <script src="jobs.js"></script>
+    <script src="hunt.js"></script>
+  </body>
+</html>

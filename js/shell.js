@@ -27,6 +27,7 @@
       const w = tabs[id].frame.contentWindow;
       if (w) requestAnimationFrame(() => w.dispatchEvent(new Event('resize')));
     }
+    if (tabs[id].bb && tabs[id].bb.scrollIntoView) tabs[id].bb.scrollIntoView({ block: 'nearest', inline: 'nearest' });   // the bottom bar scrolls on narrow phones
     document.title = tabs[id].btn.textContent.trim() + ' · Waypoint';
   }
 
