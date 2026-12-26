@@ -11,6 +11,7 @@
      offer, accepted, declined                       rejected  with a reason
      withdrawn  you pulled out                       active    you put it back to active by hand */
 (function () {
+  const Places = typeof module !== 'undefined' && module.exports ? require('./places.js') : window.Places;
   const FORMAT = 'waypoint-hunt';
   const DEFAULT_IDLE = 60;
   const TYPES = ['reply', 'note', 'interview', 'offer', 'accepted', 'declined', 'rejected', 'withdrawn', 'active'];
@@ -31,7 +32,7 @@
   ];
   const FAILED = "Didn't pass the interview";
   const REASONS = [FAILED, 'No relocation', 'No visa sponsorship', 'Position filled or closed', 'Not enough experience', 'Salary', 'No reason given'];
-  const FIELDS = { title: 200, company: 120, link: 2000, location: 120, salary: 80, source: 60, contact: 200, desc: 20000 };
+  const FIELDS = { title: 200, company: 120, link: 2000, city: 80, country: 80, location: 120, salary: 80, source: 60, contact: 200, desc: 20000 };
 
   // ------------------------------------------------------------------ dates (YYYY-MM-DD, local days)
   const pad = (n) => String(n).padStart(2, '0');
@@ -70,6 +71,10 @@
     const out = { id: 0 };
     for (const k in FIELDS) out[k] = k === 'desc' ? text(j[k], FIELDS[k]) : line(j[k], FIELDS[k]);
     if (!out.title && !out.company) return null;
+    out.country = Places.tidy(out.country);
+    // jobs from before there was a city and a country: take them out of the location when it names a country
+    const was = j.city === undefined && j.country === undefined && Places.split(out.location);
+    if (was) { out.city = line(was.city, FIELDS.city); out.country = was.country; out.location = was.rest; }
     out.applied = isDate(j.applied) ? j.applied : '';
     out.added = isDate(j.added) ? j.added : out.applied || '2000-01-01';
     out.id = data.next++;
@@ -113,7 +118,8 @@
       job.applied = value; return;
     }
     if (!(key in FIELDS)) throw new Error('No such field.');
-    const v = key === 'desc' ? text(value, FIELDS[key]) : line(value, FIELDS[key]);
+    let v = key === 'desc' ? text(value, FIELDS[key]) : line(value, FIELDS[key]);
+    if (key === 'country') v = Places.tidy(v);
     if ((key === 'title' && !v && !job.company) || (key === 'company' && !v && !job.title)) throw new Error('A job needs a title or a company.');
     job[key] = v;
   }
@@ -249,6 +255,24 @@
     return { n: d.length, days: d.length % 2 ? d[m] : Math.round((d[m - 1] + d[m]) / 2) };
   }
 
+  /** The code of the country a job is in, or '' when it has none or it isn't on the map. */
+  const countryOf = (job) => Places.find(job.country);
+  /** One line per country, most jobs first: { code, name, n, cities: [{ name, n }], jobs }. Jobs without one are left out. */
+  function countries(jobs) {
+    const by = new Map();
+    for (const j of jobs) {
+      const code = countryOf(j); if (!code) continue;
+      if (!by.has(code)) by.set(code, { code, name: Places.name(code), n: 0, cities: [], jobs: [] });
+      const c = by.get(code); c.n++; c.jobs.push(j);
+      if (!j.city) continue;
+      const t = c.cities.find((x) => x.name.toLowerCase() === j.city.toLowerCase());
+      if (t) t.n++; else c.cities.push({ name: j.city, n: 1 });
+    }
+    const order = (a, b) => b.n - a.n || a.name.localeCompare(b.name);
+    for (const c of by.values()) c.cities.sort(order);
+    return [...by.values()].sort(order);
+  }
+
   // ------------------------------------------------------------------ descriptions
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const anchor = (u, label) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -293,7 +317,7 @@
   const api = {
     FORMAT, DEFAULT_IDLE, STATUS, GROUPS, REASONS, FAILED, FIELDS, isDate, daysBetween, addDays, idleDays, url, esc, rich,
     empty, load, serialize, getJob, addJob, setField, removeJob, addEvent, removeEvent, setResult,
-    timeline, outcome, lastReply, status, upcoming, reached, funnel, rounds, sources, daysToReply, backupFile, addBackup,
+    timeline, outcome, lastReply, status, upcoming, reached, funnel, rounds, sources, daysToReply, countryOf, countries, backupFile, addBackup,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.Jobs = api;
 })();

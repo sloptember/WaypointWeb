@@ -2,7 +2,7 @@
 /* Hunt's rules: the journey of a job, when it goes idle, the funnel, descriptions and files; then the real page in
    jsdom: adding a job, moving it along, the filters, Undo, delete and the funnel. Run: npm test */
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
-const J = require('../hunt/jobs.js');
+const J = require('../hunt/jobs.js'), P = require('../hunt/places.js'), S = require('../hunt/world-shapes.js');
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
 const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: got ${JSON.stringify(a)} expected ${JSON.stringify(b)}`);
@@ -68,6 +68,21 @@ eq(J.rounds(d.jobs), [{ round: 1, n: 4, pass: 3, fail: 0, wait: 1 }, { round: 2,
 eq(J.sources(d.jobs).map((s) => [s.name, s.n, s.offers]), [['No source', 4, 0], ['LinkedIn', 2, 0], ['Referral', 1, 1]], 'sources, ignoring capitals');
 eq(J.daysToReply(d.jobs), { n: 5, days: 8 }, 'typical wait is the middle value');
 
+// ---- countries and cities
+ok(['usa', 'US', 'United States of America', ' the united states '].every((x) => P.find(x) === 'US') && P.find('Holland') === 'NL' && P.find('turkiye') === 'TR' && P.find('Türkiye') === 'TR' && P.find('de') === 'DE', 'ways to write a country');
+ok(['', null, 'Atlantis', 'constructor', 'zz'].every((x) => P.find(x) === ''), 'unknown countries are not guessed');
+ok(P.names().every((x) => P.name(P.find(x)) === x), 'every name on the map finds its own country');
+eq(P.split('Berlin, Germany (hybrid)'), { city: 'Berlin', country: 'Germany', rest: 'hybrid' }, 'a line with city and country');
+eq(P.split('Remote, UK'), { city: '', country: 'United Kingdom', rest: 'Remote' }, 'remote is not a city');
+ok(['San Francisco, CA', 'Atlanta, Georgia', 'Berlin, hybrid', 'Remote', ''].every((x) => P.split(x) === null), 'no country named: left alone');
+const old = J.load({ jobs: [{ id: 1, title: 'x', location: 'Paris, France' }, { id: 2, title: 'y', location: 'Berlin, hybrid' }, { id: 3, title: 'z', city: '', country: '', location: 'Oslo, Norway' }] }).jobs;
+eq(old.map((j) => [j.city, j.country, j.location]), [['Paris', 'France', ''], ['', '', 'Berlin, hybrid'], ['', '', 'Oslo, Norway']], 'older jobs get their country from the location, once');
+J.setField(old[1], 'country', 'usa'); ok(old[1].country === 'United States', 'a typed country gets its full name');
+J.setField(old[2], 'country', 'Atlantis'); ok(old[2].country === 'Atlantis' && J.countryOf(old[2]) === '', 'one that is not on the map is kept as typed');
+const w1 = J.load({ jobs: [['Berlin', 'Germany'], ['berlin', 'de'], ['Munich', 'Germany'], ['', 'France'], ['Rome', '']].map(([city, country], i) => ({ id: i + 1, title: 't' + i, city, country })) }).jobs;
+eq(J.countries(w1).map((c) => [c.code, c.n, c.cities]), [['DE', 3, [{ name: 'Berlin', n: 2 }, { name: 'Munich', n: 1 }]], ['FR', 1, []]], 'jobs per country and city');
+ok(Object.keys(S.countries).length > 200 && Object.values(S.countries).every(([n, x, y, d]) => n && x >= 0 && x <= S.w && y >= 0 && y <= S.h && /^(M\d+ \d+l[-\d ]+z)*$/.test(d)), 'the map data is whole');
+
 // ---- descriptions and links
 ok(J.url('example.com/job') === 'https://example.com/job' && J.url('javascript:alert(1)') === '' && J.url('data:text/html,x') === '' && J.url('hello') === '', 'only web and mail links');
 ok(J.rich('see https://a.io/x?a=1&b=2.').includes('href="https://a.io/x?a=1&amp;b=2"'), 'addresses become links, without the full stop');
@@ -104,6 +119,13 @@ ok(/Interviewing/.test(rows()[0].textContent) && q('#ticket [data-ef=name]').val
 q('#ticket [data-res=fail]').click();
 ok(rows().length === 0 && /hidden by the filters/.test(q('#toast').textContent), 'rejected jobs leave the table, and the message says where it went');
 q('#toast button').click(); ok(rows().length === 1 && /Interviewing/.test(rows()[0].textContent), 'Undo');
+const set = (f, v) => { const el = q(`#ticket [data-f=${f}]`); el.value = v; el.dispatchEvent(new w.Event('change', { bubbles: true })); };
+set('city', 'Berlin'); set('country', 'deutschland'); w.__hunt.render();
+ok(rows()[0].querySelector('.c-country').textContent === 'Germany' && rows()[0].querySelector('.c-city').textContent === 'Berlin', 'city and country are in the table');
+ok(q('#map .land [data-c=DE]').getAttribute('class') === 'has' && /Germany/.test(q('#map .mapside').textContent) && /Berlin/.test(q('#map .mapside').textContent), 'and on the map');
+q('#map .mapside [data-c=DE]').click(); ok(rows().length === 1 && q('#chips .place'), 'a country can be picked');
+q('#chips .place').click(); ok(!q('#chips .place'), 'and let go');
+q('#mapbtn').click(); ok(q('#map').hidden, 'the map can be hidden'); q('#mapbtn').click(); ok(!q('#map').hidden, 'and shown');
 q('#ticket [data-do=delete]').click(); ok(w.__hunt.data.jobs.length === 0 && q('#ticket').hidden, 'delete');
 q('#toast button').click(); ok(w.__hunt.data.jobs.length === 1, 'and Undo brings it back');
 q('#views [data-v=stats]').click();
