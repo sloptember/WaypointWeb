@@ -33,7 +33,9 @@
 
 ## 1. What is this?
 
-Waypoint is seven small apps inside one page. Switch between them with the tabs at the top.
+Waypoint is seven small apps inside one page. Switch between them with the tabs at the top (on a phone, the bar at the bottom).
+
+**Too many?** Open **Apps** (next to Themes, or the last button of the phone's bar) and switch off the ones you don't use. They leave the menu and nothing else: their data stays, and you can still open them from the Apps page.
 
 | Tab | Use it for | In one sentence |
 |---|---|---|
@@ -413,7 +415,7 @@ Waypoint has **no server**. It saves into your browser's *local storage* for the
 | `waypoint/roadmaps/` | Roadmaps' data |
 | `waypoint/fuel/` | Fuel's foods, saved meals and plans |
 | `waypoint/hunt/` | Hunt's job applications |
-| `waypoint/site/` | Settings every app shares: the accent colour and the sound switch |
+| `waypoint/site/` | Settings every app shares: the accent colour, the sound switch and which apps are switched off |
 
 All sites published under the same `github.io` account share one browser storage area, so the `waypoint/` prefix also keeps Waypoint apart from other sites, such as the stand-alone [roadmap_web](https://github.com/sloptember/roadmap_web). The first time you open this version it **copies** data from the older keys (`habit-tracker-v1` and `roadmaps-web/v1`) into the new places and leaves the old keys untouched.
 
@@ -513,7 +515,7 @@ You picked the wrong file. Habits backups come from *Export backup* in Habits, a
 Yes. It is stored only in your browser. Whoever has access to your browser profile could see it, so back up and treat it like any other personal file.
 
 **Does it work on a phone?**
-Yes. On a phone the tabs move to a bottom bar (Habits, Roadmaps, Themes) and Habits becomes one column. Your data lives in each browser, so use Export/Import (or Backup) to move it to your phone.
+Yes. On a phone the tabs move to a bottom bar (your apps, and **Apps**, which also has Themes) and Habits becomes one column. Your data lives in each browser, so use Export/Import (or Backup) to move it to your phone.
 
 **Can several people share one set of data?**
 No. There is no account or sync. Share a single roadmap by sending its exported file.
@@ -533,7 +535,7 @@ If you're curious (or want to change something), this is the whole project.
 ```
 index.html                  The page you open: a header with the two tabs.
 css/shell.css               Styles for that header, the tabs and the Themes panel.
-js/shell.js                 Switches tabs, remembers the tab in the address (#habits / #roadmaps).
+js/shell.js                 Switches tabs, remembers the tab in the address (#habits / #roadmaps), and runs the Apps page (#apps).
 js/themes-ui.js             The Themes button and panel: presets, search, groups, Customise colours, Reset.
 js/pwa.js                   Install as an app: registers sw.js and shows the Install button when the browser offers it.
 manifest.webmanifest        The app's name, icons, window style and the per-app shortcuts (taskbar right-click menu).
@@ -645,7 +647,7 @@ On GitHub's free plan, Pages only works for **public** repositories. If a deploy
 "Waypoint" is a working name. Change it in:
 
 - `index.html` (the page title and header),
-- `js/shell.js` (the tab titles),
+- `js/shell.js` (the tab titles) and the Apps page in `index.html`,
 - `package.json` (the `name`),
 - this README.
 
