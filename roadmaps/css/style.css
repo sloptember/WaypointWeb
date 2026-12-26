@@ -972,6 +972,21 @@ body.dragging-file .drop-hint {
   overflow-x: auto;
   margin-bottom: 6px;
 }
+.day-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 10px 0;
+}
+.day-counts dt {
+  color: var(--dim);
+  font-size: 12px;
+}
+.day-counts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .garden {
   display: block;
   max-width: 100%;

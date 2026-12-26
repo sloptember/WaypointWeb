@@ -1913,6 +1913,7 @@
       if (isPulse) {
         body.append(
           garden(t, (day, on) => setDay(rm, t, day, on)),
+          h('dl', { class: 'day-counts', 'aria-label': 'Days done' }, RM.dayCounts(t, today).map(([label, n]) => h('div', null, h('dt', null, label), h('dd', null, plural(n, 'day'))))),
           h('div', { class: 'dim small', style: { 'margin-bottom': '10px' } }, `Click a day to mark or clear it. Outlined days are the last ${t.window} that count; on track at ${t.target}%.`)
         );
       }
