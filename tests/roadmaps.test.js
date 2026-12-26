@@ -101,6 +101,16 @@ const t = RM.newTask(RM.newState(), 'p', 'pulse', 10, 50); const today = '2026-1
 t.days = ['2026-12-06', '2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02', '2026-11-20'];
 eq(RM.daysDone(t, today), 5, 'pulse counts days inside the window'); ok(RM.onTrack(t, today), '5 of 10 days meets a 50% target');
 t.days = ['2026-12-05']; eq(RM.pulseRange(t, today)[1], '2026-12-05', 'today only counts once marked');
+// the day counts under the history grid
+{
+  const counts = (days, td) => RM.dayCounts({ days, window: 30 }, td);
+  eq(counts([], '2026-12-26'), [['All time', 0], ['Last 90 days', 0], ['Last 30 days', 0], ['2025', 0], ['2026', 0]], 'nothing marked: all zero, last year before this year');
+  const days = ['2024-05-01', '2025-01-01', '2025-12-31', '2026-01-01', '2026-09-27', '2026-09-28', '2026-11-26', '2026-11-27', '2026-12-26'];
+  eq(counts(days, '2026-12-26').map(c => c[1]), [9, 4, 2, 2, 6], 'today marked: the last 30 days start on 27 Nov, the last 90 on 28 Sep');
+  eq(counts(days.slice(0, -1), '2026-12-26').map(c => c[1]), [8, 4, 2, 2, 5], 'today not marked yet: the last days end yesterday');
+  eq(counts(['2026-12-20', '2026-12-20', '2026-12-27'], '2026-12-26').map(c => c[1]), [1, 1, 1, 0, 1], 'a repeated day counts once and a future day not at all');
+  eq(counts(['2025-12-31'], '2026-01-01'), [['All time', 1], ['Last 90 days', 1], ['Last 30 days', 1], ['2025', 1], ['2026', 0]], 'the years move on at New Year');
+}
 ok(RM.wouldCycle([[1, 2], [2, 3]], 3, 1), 'a loop is detected'); ok(!RM.wouldCycle([[1, 2]], 1, 3), 'a branch is allowed');
 eq(RM.percent({ done: 0, total: 2, score: 1.999 }), 99, 'never rounds up to 100%');
 ok(RM.NODE_H >= 100, 'nodes are tall enough for a thumbnail and labels');

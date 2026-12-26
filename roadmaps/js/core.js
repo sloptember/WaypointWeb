@@ -127,6 +127,23 @@
   };
   RM.onTrack = (task, today) => RM.daysDone(task, today) * 100 >= task.target * task.window;
 
+  /** How many days were marked, as [label, count]: all time, the last 90 and 30 days, last year and this year.
+      The last days start from the same day as the score does: today only counts once it is marked. */
+  RM.dayCounts = (task, today) => {
+    const days = [...new Set(task.days)].filter((d) => d <= today);
+    const end = days.includes(today) ? today : RM.addDays(today, -1);
+    const last = (n) => days.filter((d) => d >= RM.addDays(end, -(n - 1))).length;
+    const year = +today.slice(0, 4);
+    const inYear = (y) => days.filter((d) => +d.slice(0, 4) === y).length;
+    return [
+      ['All time', days.length],
+      ['Last 90 days', last(90)],
+      ['Last 30 days', last(30)],
+      [String(year - 1), inYear(year - 1)],
+      [String(year), inYear(year)],
+    ];
+  };
+
   // ---------------------------------------------------------- progress
 
   /** {done, total, score, pulses}: each task weighs 1, a Pulse adds its fraction. */
