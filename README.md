@@ -94,6 +94,8 @@ All the apps use the same look: a black background, white text and **one accent 
 - **+ Job** (or **N**) adds an application: title, company, date, link, where you found it and a description (links, `**bold**`, `# headings` and `- lists` work). Clear the date for a job you haven't applied for yet.
 - The table shows **active** applications. Offers, idle, rejected and withdrawn ones are hidden until you switch on their button above it. Click a heading to sort.
 - Click a job to open its **ticket**. Everything in it can be edited and saves by itself. The buttons at the top (and the **Update** menu in the table) log the next step: a reply, an interview, an offer, a rejection with a reason, withdrawing or a note. Add as many interview rounds as there are; each one is waiting, passed or not passed. Every step is kept in the **Journey**, where its date and details can be changed.
+- The **world map** over the table counts the jobs the filters and the search let through, per country. Click a country, on the map or in the list next to it, to show only its jobs. Drag to move; zoom with the wheel or the buttons (**My jobs** zooms to your countries). **Map** (or **M**) hides it.
+- **City** and **Country** are columns you can sort by. *usa*, *UK* or *Holland* become the full country name. A country that isn't on the map is kept as you typed it and counted under *No country on the map*. Jobs from before these fields get them from the old location if it named a country.
 - An application with no reply for **60 days** goes **idle** by itself (change the number in the top bar). Your own notes don't count as a reply. **Set active again** brings back an idle, rejected or withdrawn job and starts the count over.
 - Not passing a round marks the job as rejected. Deleting and every other step can be undone from the message at the bottom.
 - **Funnel** shows applied → interview landed → interview passed → job offer, with counts and percentages, why the others stopped at each stage, how each interview round went, and which sources bring interviews. *Passed* means every round so far was passed; one still waiting doesn't count yet. An offer always counts as passed.
@@ -589,7 +591,9 @@ folio/                      The Folio script app.
 
 fuel/                       The Fuel meal planner (nutrition.js has the rules and the JSON format, fuel.js the screen).
 
-hunt/                       The Hunt job application tracker (jobs.js has the rules and the funnel, hunt.js the screen).
+hunt/                       The Hunt job application tracker (jobs.js has the rules and the funnel, hunt.js the screen, map.js the world map,
+                            places.js the country names, world-shapes.js the country shapes: Natural Earth, public domain,
+                            made by tools/make-world.py).
 
 tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio, Fuel, Hunt).
 tools/serve.js              A tiny local web server for trying the site on your computer.

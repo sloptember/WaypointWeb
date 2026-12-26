@@ -22,12 +22,12 @@
   }
 
   let data = J.load(db.get('jobs'));
-  let ui = { view: 'jobs', on: J.GROUPS.filter((g) => g.on).map((g) => g.id), sort: 'applied', up: false, period: 'all' };
+  let ui = { view: 'jobs', on: J.GROUPS.filter((g) => g.on).map((g) => g.id), sort: 'applied', up: false, period: 'all', map: true };
   try { Object.assign(ui, JSON.parse(db.get('ui') || '{}')); } catch (e) { /* keep defaults */ }
   if (!['jobs', 'stats'].includes(ui.view)) ui.view = 'jobs';
   if (!Array.isArray(ui.on)) ui.on = J.GROUPS.filter((g) => g.on).map((g) => g.id);
   if (!['all', '90', '365'].includes(ui.period)) ui.period = 'all';
-  let query = '', openId = 0, editDesc = false, day = today();
+  let query = '', place = '', openId = 0, editDesc = false, day = today();
 
   const stOf = (j) => J.status(j, today(), data.idle);
   const groupOf = (st) => J.GROUPS.find((g) => g.has.includes(st));
@@ -98,23 +98,44 @@
     if (document.activeElement !== $('idle')) $('idle').value = data.idle;
     $('backup').disabled = !data.jobs.length;
     if (ui.view === 'stats') return renderStats();
-    renderChips(); renderTable(); if (!keepTicket) renderTicket();
+    renderList(); if (!keepTicket) renderTicket();
   }
+  /** The filters, the map and the table: everything but the open ticket. */
+  function renderList() { renderMap(); renderChips(); renderTable(); }
 
   function renderChips() {
     const n = {}; for (const j of data.jobs) { const g = groupOf(stOf(j)).id; n[g] = (n[g] || 0) + 1; }
     const all = ui.on.length === J.GROUPS.length;
     $('chips').innerHTML = J.GROUPS.map((g) => `<button type="button" data-g="${g.id}" aria-pressed="${ui.on.includes(g.id)}">${g.name} <span>${n[g.id] || 0}</span></button>`).join('') +
-      `<button type="button" class="link" data-g="${all ? '*active' : '*all'}">${all ? 'Only active' : 'Show all'}</button>`;
+      `<button type="button" class="link" data-g="${all ? '*active' : '*all'}">${all ? 'Only active' : 'Show all'}</button>` +
+      (place ? `<button type="button" class="place" data-g="*place" aria-pressed="true" title="Show every country again">${place === '?' ? 'No country on the map' : esc(window.Places.name(place))} ×</button>` : '');
   }
 
-  const COLS = [['title', 'Job'], ['status', 'Status'], ['applied', 'Applied'], ['reply', 'Last reply'], ['next', 'Next']];
+  const COLS = [['title', 'Job'], ['city', 'City'], ['country', 'Country'], ['status', 'Status'], ['applied', 'Applied'], ['reply', 'Last reply'], ['next', 'Next']];
+  /** What the status buttons and the search let through, in every country: this is what the map counts. */
+  function matching() {
+    const q = query.trim().toLowerCase(), t = today();
+    return data.jobs.map((j) => ({ j, st: stOf(j), next: J.upcoming(j, t) }))
+      .filter((r) => ui.on.includes(groupOf(r.st).id) && (!q || [r.j.title, r.j.company, r.j.city, r.j.country, r.j.location, r.j.source, r.j.contact, r.j.desc].join(' ').toLowerCase().includes(q)));
+  }
+  let map = null;
+  function renderMap() {
+    const rows = matching(), here = (r) => J.countryOf(r.j) || '?';
+    if (place && !rows.some((r) => here(r) === place)) place = '';   // its last job moved away or was filtered out
+    $('map').hidden = !ui.map || !data.jobs.length; $('mapbtn').setAttribute('aria-pressed', String(!!ui.map)); $('mapbtn').disabled = !data.jobs.length;
+    if ($('map').hidden) return;
+    if (!map) map = window.HuntMap.create($('map'), {
+      pick: (code) => { place = code; renderList(); },
+      about: (c) => { const n = {}; for (const j of c.jobs) { const s = J.STATUS[stOf(j)].toLowerCase(); n[s] = (n[s] || 0) + 1; } return Object.keys(n).map((s) => `${n[s]} ${s}`).join(', '); },
+    });
+    map.update(J.countries(rows.map((r) => r.j)), rows.filter((r) => here(r) === '?').length, place);
+  }
   function visible() {
-    const q = query.trim().toLowerCase(), t = today(), rank = Object.keys(J.STATUS);
-    const rows = data.jobs.map((j) => ({ j, st: stOf(j), next: J.upcoming(j, t) }))
-      .filter((r) => ui.on.includes(groupOf(r.st).id) && (!q || [r.j.title, r.j.company, r.j.location, r.j.source, r.j.contact, r.j.desc].join(' ').toLowerCase().includes(q)));
+    const rank = Object.keys(J.STATUS), last = ui.up ? '\uffff' : '';   // blanks go to the bottom either way
+    const rows = matching().filter((r) => !place || (J.countryOf(r.j) || '?') === place);
     const key = {
-      title: (r) => nameOf(r.j).toLowerCase(), status: (r) => pad(rank.indexOf(r.st)), applied: (r) => r.j.applied || '9999',
+      title: (r) => nameOf(r.j).toLowerCase(), city: (r) => r.j.city.toLowerCase() || last, country: (r) => r.j.country.toLowerCase() || last,
+      status: (r) => pad(rank.indexOf(r.st)), applied: (r) => r.j.applied || '9999',
       reply: (r) => J.lastReply(r.j) || '9999', next: (r) => (r.next ? r.next.d : ui.up ? '9999' : ''),
     }[ui.sort] || ((r) => r.j.applied);
     return rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (ui.up ? 1 : -1) || b.j.id - a.j.id; });
@@ -141,7 +162,8 @@
     const top = box.scrollTop;
     box.innerHTML = `<table><thead><tr>${COLS.map(([k, n]) => `<th class="c-${k}" aria-sort="${ui.sort === k ? (ui.up ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${n}${ui.sort === k ? (ui.up ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}<th class="c-act"><span class="sr">Update</span></th></tr></thead><tbody>` +
       rows.map(({ j, st, next }) => `<tr data-id="${j.id}"${j.id === openId ? ' class="on"' : ''}>
-        <td class="c-title"><button type="button" class="jname" title="Open">${esc(nameOf(j))}</button>${j.title && (j.company || j.location) ? `<small>${esc([j.company, j.location].filter(Boolean).join(' · '))}</small>` : ''}</td>
+        <td class="c-title"><button type="button" class="jname" title="Open">${esc(nameOf(j))}</button>${j.title && (j.company || j.location) ? `<small>${esc([j.company, j.location].filter(Boolean).join(' · '))}</small>` : ''}${j.city || j.country ? `<small class="plc">${esc([j.city, j.country].filter(Boolean).join(', '))}</small>` : ''}</td>
+        <td class="c-city">${esc(j.city)}</td><td class="c-country">${esc(j.country)}</td>
         <td class="c-status">${pill(st)}</td>
         <td class="c-applied">${j.applied ? esc(fmt(j.applied)) : '<span class="dim">–</span>'}</td>
         <td class="c-reply">${replyText(j, st)}</td>
@@ -152,6 +174,8 @@
 
   const LABEL = { reply: 'They replied', note: 'Note', offer: 'Job offer', accepted: 'Accepted the offer', declined: 'Declined the offer', rejected: 'Rejected', withdrawn: 'Withdrew', active: 'Set active again' };
   const lists = () => `<datalist id="dl-source">${[...new Set(data.jobs.map((j) => j.source).filter(Boolean).concat(['LinkedIn', 'Company website', 'Referral', 'Recruiter', 'Indeed']))].map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
+    <datalist id="dl-country">${window.Places.names().map((s) => `<option value="${esc(s)}">`).join('')}</datalist><datalist id="dl-city">${[...new Set(data.jobs.map((j) => j.city).filter(Boolean))].map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
+    <datalist id="dl-how"><option value="Remote"><option value="Hybrid"><option value="On-site"></datalist>
     <datalist id="dl-why">${J.REASONS.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>`;
   const fieldRow = (j, k, label, extra = '') => `<label>${label}<input data-f="${k}" value="${esc(j[k])}" maxlength="${J.FIELDS[k] || 10}" autocomplete="off" ${extra}></label>`;
   function eventHtml(e) {
@@ -175,7 +199,9 @@
       <div class="acts">${moves(j).map(([v, n, main]) => `<button type="button" data-do="${v}"${main ? ' class="primary"' : ''}>${esc(n)}</button>`).join('')}</div>
       <div class="fields">
         <label>Applied<input data-f="applied" type="date" value="${j.applied}"></label>
-        ${fieldRow(j, 'location', 'Location', 'placeholder="City, remote…"')}
+        ${fieldRow(j, 'location', 'Remote or office', 'list="dl-how" placeholder="Remote, hybrid…"')}
+        ${fieldRow(j, 'city', 'City', 'list="dl-city"')}
+        ${fieldRow(j, 'country', 'Country', 'list="dl-country"')}
         ${fieldRow(j, 'salary', 'Salary')}
         ${fieldRow(j, 'source', 'Found on', 'list="dl-source" placeholder="LinkedIn, referral…"')}
         ${fieldRow(j, 'contact', 'Contact', 'placeholder="Recruiter, email…"')}
@@ -258,10 +284,11 @@
       <div class="two"><label>Company<input name="company" maxlength="120" autocomplete="off"></label><label>Applied on<input name="applied" type="date" value="${today()}"></label></div>
       <p class="dim">Haven't applied yet? Clear the date.</p>
       <label>Link<input name="link" maxlength="2000" autocomplete="off" inputmode="url" placeholder="https://…"></label>
-      <div class="two"><label>Location<input name="location" maxlength="120" autocomplete="off"></label><label>Found on<input name="source" maxlength="60" list="dl-source" autocomplete="off"></label></div>
+      <div class="two"><label>City<input name="city" maxlength="80" list="dl-city" autocomplete="off"></label><label>Country<input name="country" maxlength="80" list="dl-country" autocomplete="off"></label></div>
+      <div class="two"><label>Remote or office<input name="location" maxlength="120" list="dl-how" autocomplete="off" placeholder="Remote, hybrid…"></label><label>Found on<input name="source" maxlength="60" list="dl-source" autocomplete="off"></label></div>
       <label>Description<textarea name="desc" rows="5" maxlength="20000" placeholder="Paste the job description, links, notes…"></textarea></label>${foot('Add')}</form>`, (v, fail) => {
       let j; const fields = {};
-      for (const k of ['title', 'company', 'applied', 'link', 'location', 'source', 'desc']) fields[k] = v(k);
+      for (const k of ['title', 'company', 'applied', 'link', 'city', 'country', 'location', 'source', 'desc']) fields[k] = v(k);
       if (!fields.title.trim() && !fields.company.trim()) return fail('Give the job a title or a company.');
       dlg.close(); ui.view = 'jobs'; saveUi(); editDesc = false;
       if (change(() => { j = J.addJob(data, fields, today()); }) && j) { say(`Added ${nameOf(j)}.` + (ui.on.includes(groupOf(stOf(j)).id) ? '' : ` It's under “${groupOf(stOf(j)).name}”, which is hidden by the filters.`)); }
@@ -318,22 +345,23 @@
     if (!n) { $('idle').value = data.idle; return say('Idle days go from 1 to 999.', { err: true }); }
     change(() => { data.idle = n; });
   });
-  $('q').addEventListener('input', () => { query = $('q').value; renderTable(); });
+  $('q').addEventListener('input', () => { query = $('q').value; renderList(); });
+  $('mapbtn').addEventListener('click', () => { ui.map = !ui.map; saveUi(); renderList(); });
   const showAll = () => { ui.on = J.GROUPS.map((g) => g.id); saveUi(); };
   $('chips').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const g = b.dataset.g;
-    if (g === '*all') showAll(); else if (g === '*active') ui.on = J.GROUPS.filter((x) => x.on).map((x) => x.id);
+    if (g === '*all') showAll(); else if (g === '*place') place = ''; else if (g === '*active') ui.on = J.GROUPS.filter((x) => x.on).map((x) => x.id);
     else ui.on = ui.on.includes(g) ? ui.on.filter((x) => x !== g) : ui.on.concat(g);
-    saveUi(); renderChips(); renderTable();
+    saveUi(); renderList();
     const again = $('chips').querySelector(`[data-g="${g}"]`) || $('chips').lastElementChild; again.focus();
   });
   $('table').addEventListener('click', (e) => {
     if (e.target.closest('select')) return;
     const s = e.target.closest('[data-sort]'), row = e.target.closest('tr[data-id]');
-    if (s) { const k = s.dataset.sort; if (ui.sort === k) ui.up = !ui.up; else { ui.sort = k; ui.up = k === 'title' || k === 'status' || k === 'next'; } saveUi(); renderTable(); $('table').querySelector(`[data-sort="${k}"]`).focus(); }
+    if (s) { const k = s.dataset.sort; if (ui.sort === k) ui.up = !ui.up; else { ui.sort = k; ui.up = ['title', 'city', 'country', 'status', 'next'].includes(k); } saveUi(); renderTable(); $('table').querySelector(`[data-sort="${k}"]`).focus(); }
     else if (e.target.closest('[data-add]')) jobDialog();
-    else if (e.target.closest('[data-all]')) { showAll(); query = $('q').value = ''; render(); }
+    else if (e.target.closest('[data-all]')) { showAll(); place = ''; query = $('q').value = ''; render(); }
     else if (row) openJob(+row.dataset.id);
   });
   $('table').addEventListener('change', (e) => {
@@ -368,8 +396,9 @@
       } else return;
     } catch (er) { say(er.message, { err: true }); renderTicket(); return; }
     save(); clearTimeout(later);
+    if (f === 'country') el.value = j.country;
     const redraw = f === 'applied' || f === 'link' || k === 'd';
-    later = setTimeout(() => { renderChips(); renderTable(); if (redraw && !(ticket.contains(document.activeElement) && document.activeElement !== el)) renderTicket(); }, 250);
+    later = setTimeout(() => { renderList(); if (redraw && !(ticket.contains(document.activeElement) && document.activeElement !== el)) renderTicket(); }, 250);
   });
   ticket.addEventListener('focusout', (e) => { if (e.target.dataset.f === 'desc' && editDesc) { editDesc = false; setTimeout(() => { if (!editDesc) renderTicket(); }, 250); } });
   ticket.addEventListener('input', (e) => { if (e.target.dataset.ef === 'note') { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 2 + 'px'; } });
@@ -392,6 +421,7 @@
     if (e.key === 'Escape') { if (typing) typing.blur(); else if (openId && ui.view === 'jobs') closeJob(); return; }
     if (typing) return;
     if (e.key === 'n') { e.preventDefault(); jobDialog(); }
+    if (e.key === 'm' && ui.view === 'jobs' && data.jobs.length) $('mapbtn').click();
     if (e.key === '/' && ui.view === 'jobs') { e.preventDefault(); $('q').focus(); }
   });
   let lastW = 0;

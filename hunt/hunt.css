@@ -48,7 +48,46 @@ h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-t
 #chips .link { border-color: transparent; color: var(--acc); }
 #q { width: 220px; }
 .split { flex: 1; min-height: 0; display: flex; gap: 12px; }
-#table { flex: 1; min-width: 0; overflow: auto; }
+#mapbtn[aria-pressed='true'] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; container-type: inline-size; }
+#table { flex: 1 0 230px; min-width: 0; overflow: auto; }
+
+/* the world map */
+#map { flex: none; height: clamp(230px, 40vh, 400px); display: flex; overflow: hidden; --land: color-mix(in srgb, var(--mut) 28%, var(--panel)); }
+.mapbox { position: relative; flex: 1; min-width: 0; }
+.mapbox svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+.mapbox svg:active { cursor: grabbing; }
+.land path { fill: var(--land); stroke: var(--panel); stroke-width: .7; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.land path[data-c]:hover { fill: color-mix(in srgb, var(--mut) 45%, var(--panel)); }
+.land .has, .land .has[data-c]:hover { fill: color-mix(in srgb, var(--acc) var(--p, 100%), var(--land)); cursor: pointer; }
+.land .has:hover, .land .on { stroke: var(--text); stroke-width: 1.5; }
+.nums g { cursor: pointer; }
+.nums circle { fill: var(--panel); stroke: var(--acc); stroke-width: 1.5; }
+.nums .dot { fill: var(--acc); stroke: var(--panel); }
+.nums .on circle { stroke: var(--text); stroke-width: 2; }
+.nums text { fill: var(--text); font-size: 11px; font-weight: 600; pointer-events: none; }
+.mapbtns { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; }
+.mapbtns button { padding: 2px 9px; font-size: 12px; background: var(--panel); }
+.maptip { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; max-width: 240px; padding: 6px 10px; border: 1px solid var(--line-hi, var(--line)); border-radius: 8px; background: var(--panel); box-shadow: var(--shadow-pop, 0 8px 24px rgb(0 0 0 / 40%)); font-size: 12px; }
+.mapside { flex: none; width: 250px; padding: 12px 8px 12px 6px; border-left: 1px solid var(--line); overflow-y: auto; }
+.mapsum { display: flex; gap: 22px; padding: 0 8px 8px; }
+.mapsum b { display: block; font-size: 24px; font-weight: 600; line-height: 1.1; } .mapsum span { color: var(--sub, var(--mut)); font-size: 12px; }
+.mapside p { margin: 4px 8px; }
+.mapside ul { list-style: none; margin: 0; padding: 0; }
+.mapside li button { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; width: 100%; padding: 4px 8px 6px; border-color: transparent; text-align: left; }
+.mapside li button[aria-pressed='true'] { border-color: var(--acc); }
+.mapside li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mapside li i { grid-column: 1 / -1; height: 4px; min-width: 4px; margin: 2px 0; border-radius: 2px; background: var(--acc); }
+.mapside li small { grid-column: 1 / -1; color: var(--sub, var(--mut)); overflow-wrap: anywhere; }
+@container (min-width: 781px) { #table .plc { display: none; } }
+@container (max-width: 780px) { .mapside { width: 180px; } .c-city, .c-country { display: none; } }
+@container (max-width: 520px) {
+  #map { flex-direction: column; height: auto; }
+  .mapbox { flex: none; height: 190px; }
+  .mapside { width: auto; max-height: 130px; border-left: 0; border-top: 1px solid var(--line); padding: 8px; }
+  .mapsum { display: none; }
+  #table { flex: none; overflow: visible; }   /* the map and the table scroll as one */
+}
 #table .none { height: 100%; }
 table { width: 100%; border-collapse: collapse; }
 #table th { position: sticky; top: 0; z-index: 1; background: var(--panel); text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line-hi, var(--line)); }
@@ -58,7 +97,7 @@ table { width: 100%; border-collapse: collapse; }
 #table tbody tr:hover { background: var(--raise, var(--line)); }
 #table tbody tr.on { background: color-mix(in srgb, var(--acc) 10%, transparent); box-shadow: inset 3px 0 0 var(--acc); }
 #table small { display: block; color: var(--sub, var(--mut)); font-size: 12px; overflow-wrap: anywhere; }
-.c-title { width: 38%; }
+.c-title { width: 32%; }
 .jname { border: 0; padding: 0; font-size: 14px; font-weight: 500; text-align: left; overflow-wrap: anywhere; }
 .jname:hover { background: none !important; }
 .c-applied, .c-reply, .c-status { white-space: nowrap; }

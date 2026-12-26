@@ -30,10 +30,14 @@
       <section id="jobs" class="view" aria-label="Applications">
         <div class="filters">
           <div id="chips" role="group" aria-label="Show"></div>
+          <button id="mapbtn" type="button" aria-controls="map" title="Show or hide the world map (M)">Map</button>
           <input id="q" type="search" placeholder="Search jobs…   /" aria-label="Search jobs" autocomplete="off" />
         </div>
         <div class="split">
-          <div id="table" class="pane"></div>
+          <div class="left">
+            <div id="map" class="pane" hidden></div>
+            <div id="table" class="pane"></div>
+          </div>
           <aside id="ticket" class="pane" aria-label="Job details" hidden></aside>
         </div>
       </section>
@@ -41,7 +45,10 @@
     </main>
     <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button">Undo</button></div>
     <dialog id="dlg"></dialog>
+    <script src="world-shapes.js"></script>
+    <script src="places.js"></script>
     <script src="jobs.js"></script>
+    <script src="map.js"></script>
     <script src="hunt.js"></script>
   </body>
 </html>
