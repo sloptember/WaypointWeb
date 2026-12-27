@@ -271,6 +271,7 @@
     newText: '',
     newWindow: RM.DEFAULT_WINDOW,
     newTarget: RM.DEFAULT_TARGET,
+    average: 30, // days in the moving average on a Pulse's chart
     open: new Set(),
     editing: null,
     focusAdd: false,
@@ -1500,17 +1501,29 @@
     return h('div', { class: 'pulse-settings' }, 'Score the last', seg, num, 'days', h('span', { style: { width: '8px' } }), 'On track at', tgt, '%');
   }
 
+  // The history grid and the moving average under it cover the same weeks and line up.
+  const WEEKS = 53;
+  const CELL = 11;
+  const STEP = 14;
+  const LEFT = 30;
+  const firstMonday = () => RM.addDays(today, -((RM.parseDate(today).getDay() + 6) % 7) - 7 * (WEEKS - 1));
+  const fullDate = (d) => RM.parseDate(d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  function monthNames(svg, first, y) {
+    for (let w = 0; w + 2 < WEEKS; w++) {
+      const sunday = RM.parseDate(RM.addDays(first, w * 7 + 6));
+      if (sunday.getDate() > 7) continue;
+      const txt = svgEl('text', { x: LEFT + w * STEP, y });
+      txt.textContent = sunday.toLocaleDateString(undefined, { month: 'short' });
+      svg.append(txt);
+    }
+  }
+
   function garden(t, onToggle) {
-    const WEEKS = 53;
-    const CELL = 11;
-    const STEP = 14;
-    const LEFT = 30;
     const TOP = 16;
     const width = LEFT + WEEKS * STEP;
     const height = TOP + 7 * STEP;
     const svg = svgEl('svg', { class: 'garden', viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': `Day history for ${t.title}` });
-    const dow = (RM.parseDate(today).getDay() + 6) % 7; // Monday = 0
-    const first = RM.addDays(today, -dow - 7 * (WEEKS - 1));
+    const first = firstMonday();
     const [ws, we] = RM.pulseRange(t, today);
     const on = new Set(t.days);
     for (const [row, name] of [
@@ -1522,14 +1535,8 @@
       txt.textContent = name;
       svg.append(txt);
     }
-    const fmt = (d) => RM.parseDate(d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    monthNames(svg, first, 10);
     for (let w = 0; w < WEEKS; w++) {
-      const sunday = RM.parseDate(RM.addDays(first, w * 7 + 6));
-      if (sunday.getDate() <= 7 && w + 2 < WEEKS) {
-        const txt = svgEl('text', { x: LEFT + w * STEP, y: 10 });
-        txt.textContent = sunday.toLocaleDateString(undefined, { month: 'short' });
-        svg.append(txt);
-      }
       for (let r = 0; r < 7; r++) {
         const d = RM.addDays(first, w * 7 + r);
         const cls = [d > today ? 'future' : '', on.has(d) ? 'on' : '', d >= ws && d <= we ? 'win' : '', d === today ? 'today' : '']
@@ -1538,7 +1545,7 @@
         const rect = svgEl('rect', { x: LEFT + w * STEP, y: TOP + r * STEP, width: CELL, height: CELL, class: cls || null, 'data-day': d });
         const title = svgEl('title');
         const stateText = d > today ? 'in the future' : on.has(d) ? 'done' : d === today ? 'not marked yet' : 'not done';
-        title.textContent = `${fmt(d)}: ${stateText}`;
+        title.textContent = `${fullDate(d)}: ${stateText}`;
         rect.append(title);
         svg.append(rect);
       }
@@ -1550,6 +1557,113 @@
     const wrap = h('div', { class: 'garden-wrap' }, svg);
     requestAnimationFrame(() => (wrap.scrollLeft = wrap.scrollWidth));
     return wrap;
+  }
+
+  /** Line chart of the moving average over the grid's weeks, with buttons to choose 7, 30 or 90 days. Point at a day
+      (or use the arrow keys) to read its value above the chart. */
+  function averageChart(t) {
+    const TOP = 8;
+    const PLOT = 100;
+    const width = LEFT + WEEKS * STEP;
+    const height = TOP + PLOT + 18;
+    const first = firstMonday();
+    const index = new Map(Array.from({ length: WEEKS * 7 }, (_, i) => [RM.addDays(first, i), i]));
+    const xOf = (day) => {
+      const i = index.get(day);
+      return LEFT + Math.floor(i / 7) * STEP + 1 + ((i % 7) / 6) * (CELL - 2);
+    };
+    const yOf = (pct) => TOP + PLOT - pct;
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Days in the moving average' });
+    const read = h('span', { class: 'avg-read', 'aria-live': 'polite' });
+    const wrap = h('div', { class: 'garden-wrap' });
+
+    const draw = () => {
+      const n = ui.average;
+      seg.querySelectorAll('button').forEach((b) => {
+        b.classList.toggle('on', +b.dataset.v === n);
+        b.setAttribute('aria-pressed', String(+b.dataset.v === n));
+      });
+      const pts = RM.movingAverage(t, today, n, first);
+      const svg = svgEl('svg', { class: 'garden average', viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', tabindex: 0, 'aria-label': `${n}-day moving average for ${t.title}` });
+      for (const pct of [0, 50, 100]) {
+        svg.append(svgEl('line', { x1: LEFT, x2: width, y1: yOf(pct), y2: yOf(pct), class: 'grid' }));
+        const txt = svgEl('text', { x: 0, y: yOf(pct) + 3.5 });
+        txt.textContent = `${pct}%`;
+        svg.append(txt);
+      }
+      svg.append(svgEl('line', { x1: LEFT, x2: width, y1: yOf(t.target), y2: yOf(t.target), class: 'target' }));
+      monthNames(svg, first, height - 3);
+      wrap.replaceChildren(svg);
+      if (!pts.length) {
+        read.textContent = 'Mark a day to start the line';
+        return;
+      }
+      svg.append(svgEl('path', { class: 'line', d: 'M' + pts.map((p) => `${xOf(p.day).toFixed(1)} ${yOf(p.pct).toFixed(1)}`).join('L') }));
+      const cross = svgEl('line', { y1: TOP, y2: TOP + PLOT, class: 'cross' });
+      const dot = svgEl('circle', { r: 4, class: 'dot' });
+      svg.append(cross, dot);
+      let at = pts.length - 1;
+      const show = (i, pointing) => {
+        at = RM.clamp(i, 0, pts.length - 1);
+        const p = pts[at];
+        const x = xOf(p.day);
+        cross.setAttribute('x1', x);
+        cross.setAttribute('x2', x);
+        cross.style.display = pointing ? '' : 'none';
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', yOf(p.pct));
+        read.replaceChildren(h('b', null, `${Math.round(p.pct)}%`), ` · ${p.done} of ${n} days · ${fullDate(p.day)}`);
+      };
+      const point = (e) => {
+        const box = svg.getBoundingClientRect();
+        const x = ((e.clientX - box.left) / box.width) * width;
+        let best = 0;
+        pts.forEach((p, i) => {
+          if (Math.abs(xOf(p.day) - x) < Math.abs(xOf(pts[best].day) - x)) best = i;
+        });
+        show(best, true);
+      };
+      const rest = () => show(pts.length - 1, false);
+      svg.addEventListener('pointermove', point);
+      svg.addEventListener('pointerdown', point);
+      svg.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && rest()); // a tapped day stays
+      svg.addEventListener('blur', rest);
+      svg.addEventListener('keydown', (e) => {
+        const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (!by) return;
+        e.preventDefault();
+        e.stopPropagation();
+        show(at + by, true);
+      });
+      rest();
+    };
+
+    for (const v of RM.AVERAGES)
+      seg.append(
+        h(
+          'button',
+          {
+            type: 'button',
+            'data-v': v,
+            onclick: () => {
+              const left = wrap.scrollLeft;
+              ui.average = v;
+              draw();
+              wrap.scrollLeft = left;
+            },
+          },
+          `${v}d`
+        )
+      );
+    draw();
+    requestAnimationFrame(() => (wrap.scrollLeft = wrap.scrollWidth));
+    return h(
+      'div',
+      { class: 'avg' },
+      h('div', { class: 'avg-head' }, h('span', { class: 'dim small' }, 'Moving average'), seg, read),
+      wrap,
+      h('div', { class: 'dim small' }, `Share of days done. The dashed line is your ${t.target}% target.`)
+    );
   }
 
   function renderNode(app, rm, node) {
@@ -1914,7 +2028,8 @@
         body.append(
           garden(t, (day, on) => setDay(rm, t, day, on)),
           h('dl', { class: 'day-counts', 'aria-label': 'Days done' }, RM.dayCounts(t, today).map(([label, n]) => h('div', null, h('dt', null, label), h('dd', null, plural(n, 'day'))))),
-          h('div', { class: 'dim small', style: { 'margin-bottom': '10px' } }, `Click a day to mark or clear it. Outlined days are the last ${t.window} that count; on track at ${t.target}%.`)
+          h('div', { class: 'dim small', style: { 'margin-bottom': '10px' } }, `Click a day to mark or clear it. Outlined days are the last ${t.window} that count; on track at ${t.target}%.`),
+          averageChart(t)
         );
       }
       if (t.image) body.append(pic(t.image, 'task-img'));
