@@ -111,6 +111,22 @@ t.days = ['2026-12-05']; eq(RM.pulseRange(t, today)[1], '2026-12-05', 'today onl
   eq(counts(['2026-12-20', '2026-12-20', '2026-12-27'], '2026-12-26').map(c => c[1]), [1, 1, 1, 0, 1], 'a repeated day counts once and a future day not at all');
   eq(counts(['2025-12-31'], '2026-01-01'), [['All time', 1], ['Last 90 days', 1], ['Last 30 days', 1], ['2025', 1], ['2026', 0]], 'the years move on at New Year');
 }
+// the moving average chart
+{
+  const avg = (days, n, from, td = '2026-12-26') => RM.movingAverage({ days }, td, n, from);
+  eq(avg([], 7, '2026-01-01'), [], 'nothing marked: no line');
+  eq(avg(['2026-12-24', '2026-12-26'], 7, '2026-01-01').map(p => [p.day, p.done]), [['2026-12-24', 1], ['2026-12-25', 1], ['2026-12-26', 2]], 'starts at the first marked day and ends today once it is marked');
+  eq(avg(['2026-12-24'], 7, '2026-01-01').map(p => p.day), ['2026-12-24', '2026-12-25'], 'ends yesterday while today is not marked');
+  eq(avg(['2026-12-26'], 7, '2026-01-01', '2026-12-25'), [], 'a future day draws nothing');
+  eq(avg(['2026-12-10', '2026-12-20'], 7, '2026-12-16').map(p => p.done), [1, 0, 0, 0, 1, 1, 1, 1, 1, 1], 'days before the chart starts still count, and drop out after 7 days');
+  const td = '2026-12-26', days = []; for (let i = 0; i < 400; i++) if ((i * 7 + 3) % 10 > 2) days.push(RM.addDays(td, -i));
+  const from = RM.addDays(td, -365);
+  for (const n of RM.AVERAGES) {
+    const line = avg(days, n, from);
+    ok(line.length === 366 && line.every(p => p.done === days.filter(d => d <= p.day && d > RM.addDays(p.day, -n)).length && p.pct === p.done / n * 100), `${n}d: every point is the count over its own ${n} days`);
+    for (const list of [days, days.filter(d => d !== td)]) eq(avg(list, n, from).pop().done, RM.daysDone({ days: list, window: n }, td), `${n}d: the last point is the score`);
+  }
+}
 ok(RM.wouldCycle([[1, 2], [2, 3]], 3, 1), 'a loop is detected'); ok(!RM.wouldCycle([[1, 2]], 1, 3), 'a branch is allowed');
 eq(RM.percent({ done: 0, total: 2, score: 1.999 }), 99, 'never rounds up to 100%');
 ok(RM.NODE_H >= 100, 'nodes are tall enough for a thumbnail and labels');

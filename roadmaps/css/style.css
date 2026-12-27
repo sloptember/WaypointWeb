@@ -972,6 +972,45 @@ body.dragging-file .drop-hint {
   overflow-x: auto;
   margin-bottom: 6px;
 }
+.avg {
+  margin: 16px 0 12px;
+}
+.avg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+.avg-read {
+  color: var(--dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.avg-read b {
+  color: var(--text);
+}
+.average .grid {
+  stroke: var(--track);
+}
+.average .target {
+  stroke: var(--dim);
+  stroke-dasharray: 4 4;
+}
+.average .line {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.average .cross {
+  stroke: var(--dim);
+}
+.average .dot {
+  fill: var(--green);
+  stroke: var(--card);
+  stroke-width: 2;
+}
 .day-counts {
   display: flex;
   flex-wrap: wrap;

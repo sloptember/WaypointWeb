@@ -144,6 +144,27 @@
     ];
   };
 
+  /** The moving average for the chart: for each day from `from` on, how many of the `n` days ending on it were marked,
+      as { day, done, pct }. It starts at the first marked day. It ends today once today is marked, otherwise yesterday,
+      so with n = the task's window the last point is the task's score. */
+  RM.AVERAGES = [7, 30, 90];
+  RM.movingAverage = (task, today, n, from) => {
+    const on = new Set(task.days.filter((d) => d <= today));
+    if (!on.size) return [];
+    const end = on.has(today) ? today : RM.addDays(today, -1);
+    const firstMark = [...on].reduce((a, b) => (a < b ? a : b));
+    let day = from > firstMark ? from : firstMark;
+    let done = 0;
+    for (let i = 1; i < n; i++) if (on.has(RM.addDays(day, -i))) done++;
+    const out = [];
+    for (; day <= end; day = RM.addDays(day, 1)) {
+      if (on.has(day)) done++;
+      out.push({ day, done, pct: (done / n) * 100 });
+      if (on.has(RM.addDays(day, -(n - 1)))) done--;
+    }
+    return out;
+  };
+
   // ---------------------------------------------------------- progress
 
   /** {done, total, score, pulses}: each task weighs 1, a Pulse adds its fraction. */

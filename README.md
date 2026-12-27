@@ -325,7 +325,7 @@ The node page is where you work day to day.
 
 - **Add a task.** Choose **Check** or **Pulse**, type the task, press **Enter**. For a Pulse you can set its window and target before adding it.
 - **Tick a task** with the round circle.
-- **Open a task** (click it) to edit its title, notes, image link and labels. An open Pulse also shows a grid of its recent days, where you can fill in days you forgot to mark, and under it how many days you've done: all time, the last 90 and 30 days, last year and this year.
+- **Open a task** (click it) to edit its title, notes, image link and labels. An open Pulse also shows a grid of its recent days, where you can fill in days you forgot to mark, and under it how many days you've done: all time, the last 90 and 30 days, last year and this year. Below that, a chart shows your **moving average** over the past year: choose 7, 30 or 90 days, and point at the line to read a day.
 - **Reorder tasks** by dragging the grip on the left.
 - **+ Next step** adds a new node that follows this one.
 - Press **N** to jump into the add-task box, and **Esc** to go back to the map.
