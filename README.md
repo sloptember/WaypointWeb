@@ -33,7 +33,7 @@
 
 ## 1. What is this?
 
-Waypoint is seven small apps inside one page. Switch between them with the tabs at the top (on a phone, the bar at the bottom).
+Waypoint is eight small apps inside one page. Switch between them with the tabs at the top (on a phone, the bar at the bottom).
 
 **Too many?** Open **Apps** (next to Themes, or the last button of the phone's bar) and switch off the ones you don't use. They leave the menu and nothing else: their data stays, and you can still open them from the Apps page.
 
@@ -46,6 +46,7 @@ Waypoint is seven small apps inside one page. Switch between them with the tabs 
 | **Folio** | Scripts, scenes and storyboards | Write a script with Tab and Enter, plan it on a beat board, sketch a storyboard and share it all as a PDF. Starters for short films, YouTube videos, documentaries and more. |
 | **Fuel** | Planning what you eat in a day | Put meals on a timeline, see the energy, carbs, protein and micros in each, and find out where carbs can go and where they can stay. |
 | **Hunt** | Applying for jobs | Keep a ticket per application, log replies and interview rounds, and see in a funnel how many turn into interviews and offers. |
+| **Plans** | Planning a year by quarter | Set initiatives with the outcome you want, place their tasks in quarters, and review what moves on when a quarter ends. |
 
 All the apps use the same look: a black background, white text and **one accent colour** (with lighter and darker shades of it). You pick the colour once and the whole page follows. Each roadmap can also get a colour of its own (see [section 4.6](#46-descriptions-labels-colours-and-images)).
 
@@ -102,6 +103,18 @@ All the apps use the same look: a black background, white text and **one accent 
 - Not passing a round marks the job as rejected. Deleting and every other step can be undone from the message at the bottom.
 - **Funnel** shows applied → interview landed → interview passed → job offer, with counts and percentages, why the others stopped at each stage, how each interview round went, and which sources bring interviews. *Passed* means every round so far was passed; one still waiting doesn't count yet. An offer always counts as passed.
 - **Backup** downloads every job as one `.json` file (`hunt-backup-<date>.json`); **Import** adds the jobs from such a file next to yours and never replaces any.
+
+**Plans in a few lines**
+
+- A plan is a **year**. It holds **initiatives** (big things you want), each with an **expected outcome** and, if you like, a number to reach. **+ Initiative** (or **I**) adds one; click its name to edit it.
+- **+ Task** (or **N**) adds the work for an initiative to **Q1–Q4** or to **Later** (no date yet), with an optional month. Drag tasks between quarters and initiatives, or click one to change it; on a phone, click it. The circle marks it done.
+- **Quarter** shows one quarter as a board, by status (To do, Doing, Done) or by month.
+- **Limit per quarter** marks quarters that hold more tasks than you think you can do.
+- **Start** a quarter to keep its plan as it is that day. Anything added later is then marked as such in the review.
+- When a quarter is over, **Review** asks what happens to each unfinished task: move it to the next quarter, split it (*partly done*), put it in Later, drop it, or mark it done after all. **Nothing moves by itself.** Unfinished work from Q4 goes to Q1 of the next year, with its initiative.
+- **Result** keeps what was planned, added, done, moved and dropped, with your reasons and what you learned, whatever happens to the tasks later.
+- A task shows how often it was **moved** after its quarter had begun. Moving tasks between quarters still ahead doesn't count.
+- **Backup** downloads every year as one file (`plans-backup-<date>.json`); **Import** adds its initiatives next to yours. Every change can be undone from the message at the bottom.
 
 ### Fuel's JSON
 
@@ -415,6 +428,7 @@ Waypoint has **no server**. It saves into your browser's *local storage* for the
 | `waypoint/roadmaps/` | Roadmaps' data |
 | `waypoint/fuel/` | Fuel's foods, saved meals and plans |
 | `waypoint/hunt/` | Hunt's job applications |
+| `waypoint/plans/` | Plans' years, initiatives, tasks and reviews |
 | `waypoint/site/` | Settings every app shares: the accent colour, the sound switch and which apps are switched off |
 
 All sites published under the same `github.io` account share one browser storage area, so the `waypoint/` prefix also keeps Waypoint apart from other sites, such as the stand-alone [roadmap_web](https://github.com/sloptember/roadmap_web). The first time you open this version it **copies** data from the older keys (`habit-tracker-v1` and `roadmaps-web/v1`) into the new places and leaves the old keys untouched.
@@ -597,7 +611,9 @@ hunt/                       The Hunt job application tracker (jobs.js has the ru
                             places.js the country names, world-shapes.js the country shapes: Natural Earth, public domain,
                             made by tools/make-world.py).
 
-tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio, Fuel, Hunt).
+plans/                      The Plans year and quarter planner (plan.js has the rules and the review, plans.js the screen).
+
+tests/                      Automatic checks (habits, roadmaps, sound, storage, themes, Atlas, Coffer, Folio, Fuel, Hunt, Plans).
 tools/serve.js              A tiny local web server for trying the site on your computer.
 .github/workflows/pages.yml Runs the tests, then publishes the site to GitHub Pages.
 package.json                Project info and the `npm start` / `npm test` commands.

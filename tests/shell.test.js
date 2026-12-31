@@ -33,7 +33,7 @@ async function checks(open, ok) {
   ok(!q('#view-coffer').hidden && tabs().includes('coffer') && saved().includes('coffer'), 'an app that is off still opens, with its tab while it is open');
   q('#tab-hunt').click(); await wait();
   ok(!tabs().includes('coffer') && !q('#view-hunt').hidden, 'and the tab leaves again');
-  q('#tab-hunt').focus(); q('#tab-hunt').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await wait();
+  const last = q('#tab-' + all[all.length - 1]); last.focus(); last.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await wait();
   ok(d.activeElement.dataset.tab === 'habits', 'arrow keys go round the tabs that are on');
   w.location.hash = 'apps'; await wait(); sw('coffer').click();
   ok(tabs().includes('coffer') && saved().join() === 'folio', 'switched on again');
